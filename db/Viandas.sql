@@ -160,7 +160,7 @@ CREATE TABLE `usuario` (
 
 LOCK TABLES `usuario` WRITE;
 /*!40000 ALTER TABLE `usuario` DISABLE KEYS */;
-INSERT INTO `usuario` VALUES (1,'Mariano','Pater','mp2000@gmail.com','1111111','Administrador general',NULL,NULL,NULL,NULL,NULL,NULL),(2,'Pepito','Gomez','pepito@gmail.com','2222222','Mayorista','12-3456789-01','Cotillones Arlequin','3412450034','Mendoza 1567',NULL,NULL),(3,'Julieta','Olguin','julieta22@gmail.com','3333333','Empresa','11-2222222-33','PwC','3417768340','Madres Pl. 25 de Mayo 3020','Viernes',40);
+INSERT INTO `usuario` VALUES (1,'Mariano','Pater','mp2000@gmail.com','1111111','Administrador',NULL,NULL,NULL,NULL,NULL,NULL),(2,'Pepito','Gomez','pepito@gmail.com','2222222','Mayorista','12-3456789-01','Cotillones Arlequin','3412450034','Mendoza 1567',NULL,NULL),(3,'Julieta','Olguin','julieta22@gmail.com','3333333','Empresa','11-2222222-33','PwC','3417768340','Madres Pl. 25 de Mayo 3020','Viernes',40);
 /*!40000 ALTER TABLE `usuario` ENABLE KEYS */;
 UNLOCK TABLES;
 
