@@ -56,7 +56,7 @@ public class DataIngrediente {
 		ResultSet rs = null;
 		
 		try {
-			stmt = DbConnector.getInstancia().getConn().prepareStatement("SELECT idIngrediente, codigo, nombre, stock, unidadMedida FROM ingrediente where id = ? ");
+			stmt = DbConnector.getInstancia().getConn().prepareStatement("SELECT idIngrediente, codigo, nombre, stock, unidadMedida FROM ingrediente where idIngrediente = ? ");
 			stmt.setInt(1, idIngrediente);
 			rs = stmt.executeQuery();
 			
@@ -145,7 +145,7 @@ public class DataIngrediente {
 		String sentencia = "UPDATE ingrediente SET codigo = ?,"
 				+ "nombre = ?,"
 				+ "stock = ?,"
-				+ "unidadMedida = ?"
+				+ "unidadMedida = ? "
 				+ "WHERE idIngrediente = ?";
 		 try {
 		        stmtUpdate = DbConnector.getInstancia().getConn().prepareStatement(sentencia);

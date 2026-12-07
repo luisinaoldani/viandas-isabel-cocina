@@ -20,7 +20,12 @@ public class EmpresaService {
 			String cuit, String nombreNegocio, String telefono, String domicilio,
 			String diaPedidoSemanal, int cantEmpleados) {
 
-		if (id == null || id.isEmpty()) {
+		boolean esNuevo = (id == null || id.isEmpty());
+		if (esNuevo && (password == null || password.trim().isEmpty())) {
+			throw new IllegalArgumentException("La contrasena es obligatoria.");
+		}
+
+		if (esNuevo) {
 
 			Empresa nueva = new Empresa(nombre, apellido, email, password, "Empresa", cuit, nombreNegocio, telefono,
 					domicilio, diaPedidoSemanal, cantEmpleados);
@@ -30,10 +35,15 @@ public class EmpresaService {
 
 			int idEmp = Integer.parseInt(id);
 			Empresa existente = dataEmpresa.getById(idEmp);
+			if (existente == null) {
+				throw new IllegalArgumentException("La empresa no existe.");
+			}
 			existente.setNombre(nombre);
 			existente.setApellido(apellido);
 			existente.setEmail(email);
-			existente.setPassword(password);
+			if (password != null && !password.trim().isEmpty()) {
+				existente.setPassword(password);
+			}
 			existente.setCuit(cuit);
 			existente.setNombreNegocio(nombreNegocio);
 			existente.setTelefono(telefono);

@@ -26,7 +26,7 @@
     <input type="email" class="form-control" name="email" value="<%= (admin != null) ? admin.getEmail() : "" %>">
 
     <label class="form-label">Password:</label>
-    <input type="password" class="form-control" name="password" value="<%= (admin != null) ? admin.getPassword() : "" %>">
+    <input type="password" class="form-control" name="password" <%= admin == null ? "required" : "placeholder=\"Dejar vacío para no cambiar\"" %>>
 
  <button type="submit" class="btn btn-primary">Guardar</button>
  <a href="administrador" class="btn btn-secondary">Cancelar</a>

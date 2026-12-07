@@ -6,7 +6,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Pedido Confirmado</title>
+<title>Pedido Registrado</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
       rel="stylesheet">
 </head>
@@ -16,7 +16,7 @@
 <% Pedido pedido = (Pedido) request.getAttribute("pedido"); %>
 
 <div class="alert alert-success">
-    Pedido N° <%= pedido.getNumero() %> confirmado con éxito.
+    Pedido N° <%= pedido.getNumero() %> registrado con éxito. Queda pendiente de confirmación.
 </div>
 
 <p>Fecha de entrega: <%= pedido.getFechaEntrega() %></p>
@@ -43,6 +43,13 @@
 
 <p><strong>Total: <%= pedido.getPrecioTotal() %></strong></p>
 
+<% if ("PENDIENTE_CONFIRMACION".equals(pedido.getEstado())) { %>
+    <form action="PedidoProcesar" method="post" style="display:inline">
+        <input type="hidden" name="accion" value="confirmar">
+        <input type="hidden" name="numero" value="<%= pedido.getNumero() %>">
+        <button type="submit" class="btn btn-success">Confirmar pedido</button>
+    </form>
+<% } %>
 <a href="pedido" class="btn btn-secondary">Volver al listado</a>
 
 </div>

@@ -11,7 +11,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-@WebServlet(value = {"/IngredienteProcesar", "/ingredienteprocesar", "/ingredientProcesar", "/Ingredienteprocesar", "/INGREDIENTEPROCESAR"})
+@WebServlet(value = {"/IngredienteProcesar", "/ingredienteprocesar", "/ingredienteProcesar", "/Ingredienteprocesar", "/INGREDIENTEPROCESAR"})
 public class IngredienteProcesarServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
@@ -30,7 +30,8 @@ public class IngredienteProcesarServlet extends HttpServlet {
 
             } else {
 
-                int idIngrediente = Integer.parseInt(request.getParameter("idIngrediente"));
+                String idParam = request.getParameter("idIngrediente");
+                int idIngrediente = (idParam == null || idParam.trim().isEmpty()) ? 0 : Integer.parseInt(idParam.trim());
                 String codigo = request.getParameter("codigo");
                 String nombre = request.getParameter("nombre");
                 Double stock = Double.parseDouble(request.getParameter("stock"));

@@ -64,7 +64,7 @@ public class DataEmpresa {
 
 		try {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT idUsuario, nombre, apellido, email, rol, cuit, nombreNegocio, telefono, domicilio, "
+					"SELECT idUsuario, nombre, apellido, email, password, rol, cuit, nombreNegocio, telefono, domicilio, "
 					+ "diaPedidoSemanal, cantEmpleados "
 					+ "FROM usuario WHERE idUsuario = ? AND rol = 'Empresa' ");
 			stmt.setInt(1, idUsuario);
@@ -76,6 +76,7 @@ public class DataEmpresa {
 				empresa.setNombre(rs.getString("nombre"));
 				empresa.setApellido(rs.getString("apellido"));
 				empresa.setEmail(rs.getString("email"));
+				empresa.setPassword(rs.getString("password"));
 				empresa.setRol(rs.getString("rol"));
 				empresa.setCuit(rs.getString("cuit"));
 				empresa.setNombreNegocio(rs.getString("nombreNegocio"));
@@ -154,7 +155,7 @@ public class DataEmpresa {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
 					"UPDATE usuario SET nombre = ?, apellido = ?, email = ?, password = ?, "
 					+ "cuit = ?, nombreNegocio = ?, telefono = ?, domicilio = ?, diaPedidoSemanal = ?, cantEmpleados = ? "
-					+ "WHERE idUsuario = ?");
+					+ "WHERE idUsuario = ? AND rol = 'Empresa'");
 			stmt.setString(1, empresa.getNombre());
 			stmt.setString(2, empresa.getApellido());
 			stmt.setString(3, empresa.getEmail());
@@ -187,7 +188,7 @@ public class DataEmpresa {
 		PreparedStatement stmt = null;
 
 		try {
-			stmt = DbConnector.getInstancia().getConn().prepareStatement("DELETE FROM usuario WHERE idUsuario = ?");
+			stmt = DbConnector.getInstancia().getConn().prepareStatement("DELETE FROM usuario WHERE idUsuario = ? AND rol = 'Empresa'");
 			stmt.setInt(1, empresa.getIdUsuario());
 			stmt.executeUpdate();
 

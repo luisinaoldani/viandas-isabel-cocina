@@ -18,7 +18,7 @@ public class DataAdministrador {
 		try {
 			stmt = DbConnector.getInstancia().getConn().createStatement();
 			rs = stmt.executeQuery(
-					"SELECT idUsuario, nombre, apellido, email, rol FROM usuario");
+					"SELECT idUsuario, nombre, apellido, email, rol FROM usuario WHERE rol = 'Administrador'");
 
 			if (rs != null) {
 				while (rs.next()) {
@@ -57,9 +57,9 @@ public class DataAdministrador {
 
 		try {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT idUsuario, nombre, apellido, email, rol "
+					"SELECT idUsuario, nombre, apellido, email, password, rol "
 					+ "FROM usuario "
-					+ "WHERE idUsuario = ?");
+					+ "WHERE idUsuario = ? AND rol = 'Administrador'");
 			stmt.setInt(1, idUsuario);
 			rs = stmt.executeQuery();
 
@@ -69,6 +69,7 @@ public class DataAdministrador {
 				admin.setNombre(rs.getString("nombre"));
 				admin.setApellido(rs.getString("apellido"));
 				admin.setEmail(rs.getString("email"));
+				admin.setPassword(rs.getString("password"));
 				admin.setRol(rs.getString("rol"));
 
 			}
@@ -130,22 +131,18 @@ public class DataAdministrador {
 	}
 
 	public void updateById(Administrador admin) {
-		Connection conn = DbConnector.getInstancia().getConn();
 		PreparedStatement stmt = null;
 
 		try {
-			conn.setAutoCommit(false);
-
-			stmt = conn.prepareStatement(
-					"UPDATE usuario SET nombre = ?, apellido = ?, email = ?, password = ?, rol = ? WHERE idUsuario = ?");
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"UPDATE usuario SET nombre = ?, apellido = ?, email = ?, password = ? "
+					+ "WHERE idUsuario = ? AND rol = 'Administrador'");
 			stmt.setString(1, admin.getNombre());
 			stmt.setString(2, admin.getApellido());
 			stmt.setString(3, admin.getEmail());
 			stmt.setString(4, admin.getPassword());
-			stmt.setString(5, admin.getRol());
-			stmt.setInt(6, admin.getIdUsuario());
-			
-			
+			stmt.setInt(5, admin.getIdUsuario());
+
 			stmt.executeUpdate();
 
 		} catch (SQLException e) {
@@ -165,7 +162,7 @@ public class DataAdministrador {
 		PreparedStatement stmt = null;
 
 		try {
-			stmt = DbConnector.getInstancia().getConn().prepareStatement("DELETE FROM usuario WHERE idUsuario = ?");
+			stmt = DbConnector.getInstancia().getConn().prepareStatement("DELETE FROM usuario WHERE idUsuario = ? AND rol = 'Administrador'");
 			stmt.setInt(1, admin.getIdUsuario());
 			stmt.executeUpdate();
 

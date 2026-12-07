@@ -19,7 +19,12 @@ public class MayoristaService {
 	public void guardar(String id, String nombre, String apellido, String email, String password,
 			String cuit, String nombreNegocio, String telefono, String domicilio) {
 
-		if (id == null || id.isEmpty()) {
+		boolean esNuevo = (id == null || id.isEmpty());
+		if (esNuevo && (password == null || password.trim().isEmpty())) {
+			throw new IllegalArgumentException("La contrasena es obligatoria.");
+		}
+
+		if (esNuevo) {
 
 			Mayorista nuevo = new Mayorista(nombre, apellido, email, password, "Mayorista", cuit, nombreNegocio, telefono, domicilio);
 			dataMayorista.setMayorista(nuevo);
@@ -28,10 +33,15 @@ public class MayoristaService {
 
 			int idMay = Integer.parseInt(id);
 			Mayorista existente = dataMayorista.getById(idMay);
+			if (existente == null) {
+				throw new IllegalArgumentException("El mayorista no existe.");
+			}
 			existente.setNombre(nombre);
 			existente.setApellido(apellido);
 			existente.setEmail(email);
-			existente.setPassword(password);
+			if (password != null && !password.trim().isEmpty()) {
+				existente.setPassword(password);
+			}
 			existente.setCuit(cuit);
 			existente.setNombreNegocio(nombreNegocio);
 			existente.setTelefono(telefono);

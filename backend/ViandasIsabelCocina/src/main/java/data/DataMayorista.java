@@ -61,7 +61,7 @@ public class DataMayorista {
 
 		try {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT idUsuario, nombre, apellido, email, rol, cuit, nombreNegocio, telefono, domicilio "
+					"SELECT idUsuario, nombre, apellido, email, password, rol, cuit, nombreNegocio, telefono, domicilio "
 					+ "FROM usuario WHERE idUsuario = ? AND rol = 'Mayorista' ");
 			stmt.setInt(1, idUsuario);
 			rs = stmt.executeQuery();
@@ -72,6 +72,7 @@ public class DataMayorista {
 				mayorista.setNombre(rs.getString("nombre"));
 				mayorista.setApellido(rs.getString("apellido"));
 				mayorista.setEmail(rs.getString("email"));
+				mayorista.setPassword(rs.getString("password"));
 				mayorista.setRol(rs.getString("rol"));
 				mayorista.setCuit(rs.getString("cuit"));
 				mayorista.setNombreNegocio(rs.getString("nombreNegocio"));
@@ -146,7 +147,7 @@ public class DataMayorista {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
 					"UPDATE usuario SET nombre = ?, apellido = ?, email = ?, password = ?, "
 					+ "cuit = ?, nombreNegocio = ?, telefono = ?, domicilio = ? "
-					+ "WHERE idUsuario = ?");
+					+ "WHERE idUsuario = ? AND rol = 'Mayorista'");
 			stmt.setString(1, mayorista.getNombre());
 			stmt.setString(2, mayorista.getApellido());
 			stmt.setString(3, mayorista.getEmail());
@@ -177,7 +178,7 @@ public class DataMayorista {
 		PreparedStatement stmt = null;
 
 		try {
-			stmt = DbConnector.getInstancia().getConn().prepareStatement("DELETE FROM usuario WHERE idUsuario = ?");
+			stmt = DbConnector.getInstancia().getConn().prepareStatement("DELETE FROM usuario WHERE idUsuario = ? AND rol = 'Mayorista'");
 			stmt.setInt(1, mayorista.getIdUsuario());
 			stmt.executeUpdate();
 

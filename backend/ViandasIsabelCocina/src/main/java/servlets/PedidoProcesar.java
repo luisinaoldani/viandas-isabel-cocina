@@ -44,7 +44,7 @@ public class PedidoProcesar extends HttpServlet {
 				int numero = Integer.parseInt(request.getParameter("numero"));
 
 				try {
-					LocalDate fechaEntrega = LocalDate.parse(request.getParameter("fechaEntrega"));
+					LocalDate fechaEntrega = leerFecha(request);
 					Map<Integer, Integer> cantidades = leerCantidades(request);
 
 					service.actualizarPedido(numero, fechaEntrega, cantidades);
@@ -57,12 +57,12 @@ public class PedidoProcesar extends HttpServlet {
 			} else {
 
 				try {
-					LocalDate fechaEntrega = LocalDate.parse(request.getParameter("fechaEntrega"));
+					LocalDate fechaEntrega = leerFecha(request);
 					Map<Integer, Integer> cantidades = leerCantidades(request);
 
 					Pedido pedido = service.crearPedido(fechaEntrega, cantidades);
-					request.setAttribute("pedido", pedido);
-					request.getRequestDispatcher("/WEB-INF/jsp/pedido/confirmacion.jsp").forward(request, response);
+					// Redirect (patron Post-Redirect-Get): si el usuario refresca la pagina no se duplica el pedido
+					response.sendRedirect("pedido?action=confirmacion&numero=" + pedido.getNumero());
 
 				} catch (RuntimeException e) {
 					response.sendRedirect("pedido?action=new&error=" + encodar(e.getMessage()));
@@ -83,15 +83,31 @@ public class PedidoProcesar extends HttpServlet {
 		}
 	}
 
+	private LocalDate leerFecha(HttpServletRequest request) {
+		String valor = request.getParameter("fechaEntrega");
+		if (valor == null || valor.trim().isEmpty()) {
+			throw new IllegalArgumentException("La fecha de entrega es obligatoria.");
+		}
+		try {
+			return LocalDate.parse(valor.trim());
+		} catch (java.time.format.DateTimeParseException e) {
+			throw new IllegalArgumentException("La fecha de entrega no es valida.");
+		}
+	}
+
 	private Map<Integer, Integer> leerCantidades(HttpServletRequest request) {
 		Map<Integer, Integer> cantidades = new HashMap<>();
 		for (String nombreParametro : request.getParameterMap().keySet()) {
 			if (nombreParametro.startsWith("cantidad_")) {
 				String valor = request.getParameter(nombreParametro);
 				if (valor != null && !valor.trim().isEmpty()) {
-					int idVianda = Integer.parseInt(nombreParametro.substring("cantidad_".length()));
-					int cantidad = Integer.parseInt(valor.trim());
-					cantidades.put(idVianda, cantidad);
+					try {
+						int idVianda = Integer.parseInt(nombreParametro.substring("cantidad_".length()));
+						int cantidad = Integer.parseInt(valor.trim());
+						cantidades.put(idVianda, cantidad);
+					} catch (NumberFormatException e) {
+						throw new IllegalArgumentException("Las cantidades deben ser numeros enteros.");
+					}
 				}
 			}
 		}

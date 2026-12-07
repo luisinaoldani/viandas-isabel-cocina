@@ -26,7 +26,7 @@
     <input type="email" class="form-control" name="email" value="<%= (empresa != null) ? empresa.getEmail() : "" %>">
 
      <label class="form-label">Password:</label>
-    <input type="password" class="form-control" name="password" value="<%= (empresa != null) ? empresa.getPassword() : "" %>">
+    <input type="password" class="form-control" name="password" <%= empresa == null ? "required" : "placeholder=\"Dejar vacío para no cambiar\"" %>>
 
      <label class="form-label">Cuit:</label>
     <input type="text" class="form-control" name="cuit" value="<%= (empresa != null) ? empresa.getCuit() : "" %>">

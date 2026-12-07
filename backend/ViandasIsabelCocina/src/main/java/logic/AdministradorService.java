@@ -18,7 +18,12 @@ public class AdministradorService {
 
 	public void guardar(String id, String nombre, String apellido, String email, String password) {
 
-		if (id == null || id.isEmpty()) {
+		boolean esNuevo = (id == null || id.isEmpty());
+		if (esNuevo && (password == null || password.trim().isEmpty())) {
+			throw new IllegalArgumentException("La contrasena es obligatoria.");
+		}
+
+		if (esNuevo) {
 
 			Administrador nuevo = new Administrador(nombre, apellido, email, password, "Administrador");
 			dataAdministrador.setAdministrador(nuevo);
@@ -27,10 +32,15 @@ public class AdministradorService {
 
 			int idAdmin = Integer.parseInt(id);
 			Administrador existente = dataAdministrador.getById(idAdmin);
+			if (existente == null) {
+				throw new IllegalArgumentException("El administrador no existe.");
+			}
 			existente.setNombre(nombre);
 			existente.setApellido(apellido);
 			existente.setEmail(email);
-			existente.setPassword(password);
+			if (password != null && !password.trim().isEmpty()) {
+				existente.setPassword(password);
+			}
 			existente.setRol("Administrador");
 			dataAdministrador.updateById(existente);
 		}

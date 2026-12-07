@@ -45,7 +45,7 @@
     <div class="mb-3">
         <label class="form-label">Fecha de entrega:</label>
         <input type="date" class="form-control" name="fechaEntrega"
-               min="<%= LocalDate.now() %>"
+               min="<%= LocalDate.now().plusDays(1) %>"
                value="<%= pedido != null ? pedido.getFechaEntrega() : "" %>" required>
     </div>
 
@@ -69,7 +69,7 @@
                 <td><%= v.getTipo() %></td>
                 <td><%= v.getPrecioUnitario() %></td>
                 <td>
-                    <input type="number" min="0" class="form-control"
+                    <input type="number" min="0" max="1000" step="1" class="form-control"
                            name="cantidad_<%= v.getIdVianda() %>"
                            value="<%= cantidadActual != null ? cantidadActual : 0 %>">
                 </td>
@@ -79,10 +79,11 @@
     </table>
 
     <button type="submit" class="btn btn-primary">
-        <%= pedido != null ? "Guardar Cambios" : "Confirmar Pedido" %>
+        <%= pedido != null ? "Guardar Cambios" : "Realizar Pedido" %>
     </button>
     <a href="pedido" class="btn btn-secondary">Cancelar</a>
 </form>
 </div>
 </body>
 </html>
+

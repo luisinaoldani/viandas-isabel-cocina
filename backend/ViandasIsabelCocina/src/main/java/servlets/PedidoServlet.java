@@ -48,6 +48,12 @@ public class PedidoServlet extends HttpServlet {
 
 				int numero = Integer.parseInt(request.getParameter("numero"));
 				Pedido pedido = service.buscarPorId(numero);
+				if (pedido == null) {
+					throw new IllegalArgumentException("El pedido solicitado no existe.");
+				}
+				if (!"PENDIENTE_CONFIRMACION".equals(pedido.getEstado())) {
+					throw new IllegalArgumentException("Solo se pueden modificar pedidos pendientes de confirmacion.");
+				}
 				LinkedList<Vianda> listaViandas = service.listarViandasActivas();
 				request.setAttribute("pedido", pedido);
 				request.setAttribute("listaViandas", listaViandas);
@@ -56,10 +62,23 @@ public class PedidoServlet extends HttpServlet {
 				}
 				request.getRequestDispatcher("/WEB-INF/jsp/pedido/formulario.jsp").forward(request, response);
 
+			} else if (action.equals("confirmacion")) {
+
+				int numero = Integer.parseInt(request.getParameter("numero"));
+				Pedido pedido = service.buscarPorId(numero);
+				if (pedido == null) {
+					throw new IllegalArgumentException("El pedido solicitado no existe.");
+				}
+				request.setAttribute("pedido", pedido);
+				request.getRequestDispatcher("/WEB-INF/jsp/pedido/confirmacion.jsp").forward(request, response);
+
 			} else if (action.equals("detalle")) {
 
 				int numero = Integer.parseInt(request.getParameter("numero"));
 				Pedido pedido = service.buscarPorId(numero);
+				if (pedido == null) {
+					throw new IllegalArgumentException("El pedido solicitado no existe.");
+				}
 				request.setAttribute("pedido", pedido);
 				request.getRequestDispatcher("/WEB-INF/jsp/pedido/detalle.jsp").forward(request, response);
 

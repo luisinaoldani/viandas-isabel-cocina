@@ -43,7 +43,7 @@
   <a href="vianda?action=detalle&idVianda=<%= via.getIdVianda() %>" class="btn btn-info btn-sm">Ver detalle</a>
    
      <form action="ViandaProcesar" method="post" style="display:inline"
-          onsubmit="return confirm('�Est�s seguro que quer�s eliminar la vianda &quot;<%= via.getNombre() %>&quot;?');">
+          onsubmit="return confirm('¿Estas seguro que queres eliminar la vianda &quot;<%= via.getNombre() %>&quot;?');">
     <input type="hidden" name="accion" value="eliminar">
     <input type="hidden" name="idVianda" value="<%= via.getIdVianda() %>">
     <button type ="submit" class="btn btn-danger btn-sm">Eliminar</button>

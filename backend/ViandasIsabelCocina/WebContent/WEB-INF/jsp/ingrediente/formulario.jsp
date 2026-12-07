@@ -14,6 +14,7 @@
 <% Ingrediente ing = (Ingrediente) request.getAttribute("ingrediente"); %>
 
     <form action ="IngredienteProcesar" method="post">
+    <input type="hidden" name="idIngrediente" value="<%= ing != null ? ing.getIdIngrediente() : 0 %>">
 
     <label class="form-label">Nombre:</label>
     <input type="text" class="form-control" name="nombre" value="<%= ing != null ? ing.getNombre() : "" %>">

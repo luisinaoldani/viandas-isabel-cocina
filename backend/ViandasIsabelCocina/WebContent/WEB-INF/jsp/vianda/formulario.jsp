@@ -31,7 +31,7 @@
     
         <label class="form-label">Activa:</label>
 <select class="form-control" name="activa">
-    <option value="true" <%= (via != null && via.isActiva()) ? "selected" : "" %>>S�</option>
+    <option value="true" <%= (via != null && via.isActiva()) ? "selected" : "" %>>Si</option>
     <option value="false" <%= (via != null && !via.isActiva()) ? "selected" : "" %>>No</option>
 </select>
 

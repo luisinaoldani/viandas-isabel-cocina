@@ -33,11 +33,11 @@
   <td><%= iv.getCantidad() %></td>
   <td>
 
-  <a href ="ingredienteVianda?action=edit&codigoIngrediente=<%= iv.getIngrediente().getCodigo() %>&idVianda=<%= iv.getVianda().getIdVianda() %>" class ="btn btn-warning btn-sm">Editar</a>
+  <a href ="ingredienteVianda?action=edit&idIngrediente=<%= iv.getIngrediente().getIdIngrediente() %>&idVianda=<%= iv.getVianda().getIdVianda() %>" class ="btn btn-warning btn-sm">Editar</a>
 
   <form action ="IngredienteViandaProcesar" method="post" style="display:inline">
     <input type="hidden" name="accion" value="eliminar">
-    <input type="hidden" name="codigoIngrediente" value="<%= iv.getIngrediente().getCodigo() %>">
+    <input type="hidden" name="idIngrediente" value="<%= iv.getIngrediente().getIdIngrediente() %>">
     <input type="hidden" name="idVianda" value="<%= iv.getVianda().getIdVianda() %>">
     <button type ="submit" class="btn btn-danger btn-sm">Eliminar</button>
    </form>
