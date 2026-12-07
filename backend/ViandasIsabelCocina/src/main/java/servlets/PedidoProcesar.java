@@ -23,6 +23,7 @@ public class PedidoProcesar extends HttpServlet {
 
 	protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
+		entities.Usuario usuario = (entities.Usuario) request.getSession(false).getAttribute("usuario");
 		String accion = request.getParameter("accion");
 
 		try {
@@ -30,13 +31,13 @@ public class PedidoProcesar extends HttpServlet {
 			if (accion != null && accion.equals("cancelar")) {
 
 				int numero = Integer.parseInt(request.getParameter("numero"));
-				service.cancelarPedido(numero);
+				service.cancelarPedido(numero, usuario);
 				response.sendRedirect("pedido");
 
 			} else if (accion != null && accion.equals("confirmar")) {
 
 				int numero = Integer.parseInt(request.getParameter("numero"));
-				service.confirmarPedido(numero);
+				service.confirmarPedido(numero, usuario);
 				response.sendRedirect("pedido");
 
 			} else if (accion != null && accion.equals("actualizar")) {
@@ -47,9 +48,12 @@ public class PedidoProcesar extends HttpServlet {
 					LocalDate fechaEntrega = leerFecha(request);
 					Map<Integer, Integer> cantidades = leerCantidades(request);
 
-					service.actualizarPedido(numero, fechaEntrega, cantidades);
+					service.actualizarPedido(numero, fechaEntrega, cantidades, usuario);
 					response.sendRedirect("pedido?action=detalle&numero=" + numero);
 
+				} catch (SecurityException e) {
+					response.sendError(HttpServletResponse.SC_FORBIDDEN, "Pedido no disponible para este usuario.");
+					return;
 				} catch (RuntimeException e) {
 					response.sendRedirect("pedido?action=edit&numero=" + numero + "&error=" + encodar(e.getMessage()));
 				}
@@ -60,15 +64,21 @@ public class PedidoProcesar extends HttpServlet {
 					LocalDate fechaEntrega = leerFecha(request);
 					Map<Integer, Integer> cantidades = leerCantidades(request);
 
-					Pedido pedido = service.crearPedido(fechaEntrega, cantidades);
+					Pedido pedido = service.crearPedido(fechaEntrega, cantidades, usuario);
 					// Redirect (patron Post-Redirect-Get): si el usuario refresca la pagina no se duplica el pedido
 					response.sendRedirect("pedido?action=confirmacion&numero=" + pedido.getNumero());
 
+				} catch (SecurityException e) {
+					response.sendError(HttpServletResponse.SC_FORBIDDEN, "Pedido no disponible para este usuario.");
+					return;
 				} catch (RuntimeException e) {
 					response.sendRedirect("pedido?action=new&error=" + encodar(e.getMessage()));
 				}
 			}
 
+		} catch (SecurityException e) {
+			response.sendError(HttpServletResponse.SC_FORBIDDEN, "Pedido no disponible para este usuario.");
+			return;
 		} catch (RuntimeException e) {
 
 			response.sendRedirect("pedido?error=" + encodar(e.getMessage()));

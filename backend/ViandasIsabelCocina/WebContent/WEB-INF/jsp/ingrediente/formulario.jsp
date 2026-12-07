@@ -11,6 +11,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
 <% Ingrediente ing = (Ingrediente) request.getAttribute("ingrediente"); %>
 
     <form action ="IngredienteProcesar" method="post">
@@ -30,6 +31,7 @@
 
     <button type="submit" class="btn btn-primary">Guardar</button>
     <a href="ingrediente" class="btn btn-secondary">Cancelar</a>
-    </form>
+    <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+</form>
 </body>
 </html>

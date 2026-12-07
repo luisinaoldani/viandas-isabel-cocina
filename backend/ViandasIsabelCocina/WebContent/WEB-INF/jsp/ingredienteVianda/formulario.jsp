@@ -13,6 +13,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
 <% IngredienteVianda iv = (IngredienteVianda) request.getAttribute("ingredienteVianda"); %>
 <% LinkedList<Vianda> listaViandas = (LinkedList<Vianda>) request.getAttribute("listaViandas"); %>
 <% LinkedList<Ingrediente> listaIngredientes = (LinkedList<Ingrediente>) request.getAttribute("listaIngredientes"); %>
@@ -38,6 +39,7 @@
 
     <button type="submit" class="btn btn-primary">Guardar</button>
     <a href="ingredienteVianda" class="btn btn-secondary">Cancelar</a>
-    </form>
+    <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+</form>
 </body>
 </html>

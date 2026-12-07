@@ -19,6 +19,7 @@ public class PedidoServlet extends HttpServlet {
 
 	protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
+		entities.Usuario usuario = (entities.Usuario) request.getSession(false).getAttribute("usuario");
 		String action = request.getParameter("action");
 		String error = request.getParameter("error");
 		String estadoFiltro = request.getParameter("estado");
@@ -27,7 +28,7 @@ public class PedidoServlet extends HttpServlet {
 
 			if (action == null) {
 
-				LinkedList<Pedido> listaPedidos = service.listar(estadoFiltro);
+				LinkedList<Pedido> listaPedidos = service.listar(estadoFiltro, usuario);
 				request.setAttribute("listaPedidos", listaPedidos);
 				request.setAttribute("estadoFiltro", estadoFiltro);
 				if (error != null) {
@@ -36,6 +37,7 @@ public class PedidoServlet extends HttpServlet {
 				request.getRequestDispatcher("/WEB-INF/jsp/pedido/listar.jsp").forward(request, response);
 
 			} else if (action.equals("new")) {
+				service.validarCliente(usuario);
 
 				LinkedList<Vianda> listaViandas = service.listarViandasActivas();
 				request.setAttribute("listaViandas", listaViandas);
@@ -47,7 +49,7 @@ public class PedidoServlet extends HttpServlet {
 			} else if (action.equals("edit")) {
 
 				int numero = Integer.parseInt(request.getParameter("numero"));
-				Pedido pedido = service.buscarPorId(numero);
+				Pedido pedido = service.buscarPorId(numero, usuario);
 				if (pedido == null) {
 					throw new IllegalArgumentException("El pedido solicitado no existe.");
 				}
@@ -65,7 +67,7 @@ public class PedidoServlet extends HttpServlet {
 			} else if (action.equals("confirmacion")) {
 
 				int numero = Integer.parseInt(request.getParameter("numero"));
-				Pedido pedido = service.buscarPorId(numero);
+				Pedido pedido = service.buscarPorId(numero, usuario);
 				if (pedido == null) {
 					throw new IllegalArgumentException("El pedido solicitado no existe.");
 				}
@@ -75,7 +77,7 @@ public class PedidoServlet extends HttpServlet {
 			} else if (action.equals("detalle")) {
 
 				int numero = Integer.parseInt(request.getParameter("numero"));
-				Pedido pedido = service.buscarPorId(numero);
+				Pedido pedido = service.buscarPorId(numero, usuario);
 				if (pedido == null) {
 					throw new IllegalArgumentException("El pedido solicitado no existe.");
 				}
@@ -84,6 +86,9 @@ public class PedidoServlet extends HttpServlet {
 
 			}
 
+		} catch (SecurityException e) {
+			response.sendError(HttpServletResponse.SC_FORBIDDEN, "Pedido no disponible para este usuario.");
+			return;
 		} catch (RuntimeException e) {
 
 			request.setAttribute("error", e.getMessage());

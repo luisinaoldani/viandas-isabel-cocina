@@ -11,6 +11,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
 <% Vianda via = (Vianda) request.getAttribute("vianda"); %>
 
   <form action = "ViandaProcesar" method ="post">
@@ -37,7 +38,8 @@
 
  <button type="submit" class="btn btn-primary">Guardar</button>
  <a href="vianda" class="btn btn-secondary">Cancelar</a>
-  </form>
+  <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+</form>
 
 </body>
 </html>

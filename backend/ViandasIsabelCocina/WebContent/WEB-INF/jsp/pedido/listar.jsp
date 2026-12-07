@@ -11,6 +11,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
 <div class="container mt-4">
 
 <% LinkedList<Pedido> listaPedidos = (LinkedList<Pedido>) request.getAttribute("listaPedidos"); %>
@@ -20,7 +21,9 @@
     <div class="alert alert-danger" role="alert"><%= error %></div>
 <% } %>
 
+<% if (session.getAttribute("usuario") instanceof entities.Cliente) { %>
 <a href="pedido?action=new" class="btn btn-primary mb-3">Nuevo Pedido</a>
+<% } %>
 
 <% if ("CONFIRMADO".equals(estadoFiltro)) { %>
     <a href="pedido" class="btn btn-outline-secondary mb-3">Ver todos los pedidos</a>
@@ -52,7 +55,8 @@
                     <input type="hidden" name="accion" value="confirmar">
                     <input type="hidden" name="numero" value="<%= p.getNumero() %>">
                     <button type="submit" class="btn btn-success btn-sm">Confirmar</button>
-                </form>
+                <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+</form>
             <% } %>
             
             <% if ("PENDIENTE_CONFIRMACION".equals(p.getEstado()) || "CONFIRMADO".equals(p.getEstado())) { %>
@@ -61,7 +65,8 @@
                     <input type="hidden" name="accion" value="cancelar">
                     <input type="hidden" name="numero" value="<%= p.getNumero() %>">
                     <button type="submit" class="btn btn-danger btn-sm">Cancelar</button>
-                </form>
+                <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+</form>
             <% } %>
             
         </td>

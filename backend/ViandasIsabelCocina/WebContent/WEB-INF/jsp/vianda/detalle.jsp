@@ -12,6 +12,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
 <div class="container mt-4">
 
 <% Vianda vianda = (Vianda) request.getAttribute("vianda"); %>

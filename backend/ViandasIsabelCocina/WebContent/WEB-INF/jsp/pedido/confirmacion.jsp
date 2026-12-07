@@ -11,6 +11,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
 <div class="container mt-4">
 
 <% Pedido pedido = (Pedido) request.getAttribute("pedido"); %>
@@ -48,7 +49,8 @@
         <input type="hidden" name="accion" value="confirmar">
         <input type="hidden" name="numero" value="<%= pedido.getNumero() %>">
         <button type="submit" class="btn btn-success">Confirmar pedido</button>
-    </form>
+    <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+</form>
 <% } %>
 <a href="pedido" class="btn btn-secondary">Volver al listado</a>
 

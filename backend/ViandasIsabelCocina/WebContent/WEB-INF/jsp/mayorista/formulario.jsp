@@ -10,6 +10,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
 <% Mayorista mayorista = (Mayorista) request.getAttribute("mayorista"); %>
 
   <form action="MayoristaProcesar" method="post">
@@ -42,7 +43,8 @@
 
  <button type="submit" class="btn btn-primary">Guardar</button>
  <a href="mayorista" class="btn btn-secondary">Cancelar</a>
-  </form>
+  <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+</form>
 
 </body>
 </html>

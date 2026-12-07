@@ -4,7 +4,7 @@ import java.sql.*;
 
 public class DbConnector {
 
-	private static DbConnector instancia;
+	private static final ThreadLocal<DbConnector> INSTANCIAS = ThreadLocal.withInitial(DbConnector::new);
 	private int conectados = 0;
 	private Connection conn = null;
 	
@@ -17,10 +17,7 @@ public class DbConnector {
 	}
 	
 	public static DbConnector getInstancia() {
-		if (instancia == null) {
-			instancia = new DbConnector();
-		}
-		return instancia;
+		return INSTANCIAS.get();
 	}
 	
 	public Connection getConn() {

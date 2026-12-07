@@ -11,6 +11,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
 <div class="container mt-4">
 
 <% Pedido pedido = (Pedido) request.getAttribute("pedido"); %>

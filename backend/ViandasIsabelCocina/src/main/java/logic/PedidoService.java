@@ -2,6 +2,8 @@ package logic;
 
 import data.DataPedido;
 import entities.Pedido;
+import entities.Usuario;
+import entities.Cliente;
 import entities.Vianda;
 import java.time.LocalDate;
 import java.util.LinkedList;
@@ -24,31 +26,50 @@ public class PedidoService {
 		return activas;
 	}
 
-	public LinkedList<Pedido> listar() {
-		return dataPedido.getAll();
-	}
+    private void validarUsuario(Usuario usuario) {
+        if (usuario == null || usuario.getIdUsuario() <= 0 ||
+                !("Administrador".equals(usuario.getRol()) || "Empresa".equals(usuario.getRol()) || "Mayorista".equals(usuario.getRol()))) {
+            throw new SecurityException("Debe iniciar sesion.");
+        }
+    }
 
-	public LinkedList<Pedido> listar(String estadoFiltro) {
-		return dataPedido.getAll(estadoFiltro);
-	}
+    public void validarCliente(Usuario usuario) {
+        validarUsuario(usuario);
+        if (!(usuario instanceof Cliente)) {
+            throw new SecurityException("Inicie sesion como cliente para crear un pedido.");
+        }
+    }
 
-	public Pedido buscarPorId(int numero) {
-		return dataPedido.getById(numero);
-	}
+    public LinkedList<Pedido> listar(String estadoFiltro, Usuario usuario) {
+        validarUsuario(usuario);
+        Integer idCliente = "Administrador".equals(usuario.getRol()) ? null : usuario.getIdUsuario();
+        return dataPedido.getAll(estadoFiltro, idCliente);
+    }
 
-	public Pedido crearPedido(LocalDate fechaEntrega, Map<Integer, Integer> cantidadesPorVianda) {
+    public Pedido buscarPorId(int numero, Usuario usuario) {
+        validarUsuario(usuario);
+        Pedido pedido = dataPedido.getById(numero);
+        if (pedido == null || (!"Administrador".equals(usuario.getRol()) && pedido.getIdCliente() != usuario.getIdUsuario())) {
+            throw new SecurityException("Pedido no disponible.");
+        }
+        return pedido;
+    }
+
+	public Pedido crearPedido(LocalDate fechaEntrega, Map<Integer, Integer> cantidadesPorVianda, Usuario usuario) {
 
 		validarFechaEntrega(fechaEntrega);
 
+		validarCliente(usuario);
 		Pedido pedido = new Pedido(fechaEntrega);
+		pedido.setIdCliente(usuario.getIdUsuario());
 		cargarDetalles(pedido, cantidadesPorVianda);
 
 		return dataPedido.setPedido(pedido);
 	}
 
-	public Pedido actualizarPedido(int numero, LocalDate fechaEntrega, Map<Integer, Integer> cantidadesPorVianda) {
+	public Pedido actualizarPedido(int numero, LocalDate fechaEntrega, Map<Integer, Integer> cantidadesPorVianda, Usuario usuario) {
 
-		Pedido pedido = dataPedido.getById(numero);
+		Pedido pedido = buscarPorId(numero, usuario);
 
 		if (pedido == null) {
 			throw new IllegalArgumentException("El pedido no existe.");
@@ -66,11 +87,13 @@ public class PedidoService {
 		return pedido;
 	}
 
-	public void cancelarPedido(int numero) {
+	public void cancelarPedido(int numero, Usuario usuario) {
+		buscarPorId(numero, usuario);
 		dataPedido.cancelar(numero);
 	}
 
-	public void confirmarPedido(int numero) {
+	public void confirmarPedido(int numero, Usuario usuario) {
+		buscarPorId(numero, usuario);
 		dataPedido.confirmar(numero);
 	}
 
@@ -80,7 +103,7 @@ public class PedidoService {
 		}
 		
 		if (fechaEntrega.isBefore(LocalDate.now().plusDays(1))) {
-			throw new IllegalArgumentException("El pedido debe realizarse con al menos 24 hs de anticipacion.");
+			throw new IllegalArgumentException("La fecha de entrega debe ser a partir de mañana.");
 		}
 	}
 

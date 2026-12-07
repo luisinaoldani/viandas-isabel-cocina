@@ -10,6 +10,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
 <% Administrador admin = (Administrador) request.getAttribute("administrador"); %>
 
   <form action="AdministradorProcesar" method="post">
@@ -30,7 +31,8 @@
 
  <button type="submit" class="btn btn-primary">Guardar</button>
  <a href="administrador" class="btn btn-secondary">Cancelar</a>
-  </form>
+  <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+</form>
 
 </body>
 </html>

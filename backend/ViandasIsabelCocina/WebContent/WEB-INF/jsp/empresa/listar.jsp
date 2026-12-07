@@ -11,6 +11,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
  <% LinkedList<Empresa> lista = (LinkedList<Empresa>) request.getAttribute("listaEmpresas"); %>
  <% String error = (String) request.getAttribute("error"); %>
  <% if (error != null) { %>
@@ -47,7 +48,8 @@
     <input type="hidden" name="accion" value="eliminar">
     <input type="hidden" name="idUsuario" value="<%= e.getIdUsuario() %>">
     <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-   </form>
+   <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+</form>
 
     </td>
    </tr>

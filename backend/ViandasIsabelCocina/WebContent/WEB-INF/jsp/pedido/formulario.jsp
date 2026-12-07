@@ -16,6 +16,7 @@
       rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-INF/jsp/menu.jsp" />
 <div class="container mt-4">
 
 <% LinkedList<Vianda> listaViandas = (LinkedList<Vianda>) request.getAttribute("listaViandas"); %>
@@ -82,6 +83,7 @@
         <%= pedido != null ? "Guardar Cambios" : "Realizar Pedido" %>
     </button>
     <a href="pedido" class="btn btn-secondary">Cancelar</a>
+<input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
 </form>
 </div>
 </body>

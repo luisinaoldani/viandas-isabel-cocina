@@ -5,6 +5,10 @@ import java.util.LinkedList;
 
 public class Pedido {
 	private int numero;
+	private int idCliente;
+
+	public int getIdCliente() { return idCliente; }
+	public void setIdCliente(int idCliente) { this.idCliente = idCliente; }
 	private LocalDate fechaRealizado;
 	private LocalDate fechaEntrega;
 	private LocalDate fechaCancelacion;
