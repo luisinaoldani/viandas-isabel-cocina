@@ -33,7 +33,16 @@ public class IngredienteViandaProcesar extends HttpServlet {
 
                 int idIngrediente = Integer.parseInt(request.getParameter("idIngrediente"));
                 int idVianda = Integer.parseInt(request.getParameter("idVianda"));
-                Double cantidad = Double.parseDouble(request.getParameter("cantidad"));
+                String cantidadTexto = request.getParameter("cantidad");
+                if (cantidadTexto == null || cantidadTexto.trim().isEmpty()) {
+                    throw new IllegalArgumentException("La cantidad es obligatorio.");
+                }
+                Double cantidad;
+                try {
+                    cantidad = Double.parseDouble(cantidadTexto.trim().replace(",", "."));
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("La cantidad debe ser un numero valido.");
+                }
 
                 service.guardar(idIngrediente, idVianda, cantidad);
             }
@@ -54,4 +63,3 @@ public class IngredienteViandaProcesar extends HttpServlet {
         }
     }
 }
-

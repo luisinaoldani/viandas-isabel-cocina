@@ -40,6 +40,9 @@ public class AdministradorServlet extends HttpServlet {
 
 				int idAdmin = Integer.parseInt(request.getParameter("idAdministrador"));
 				Administrador admin = service.buscarPorId(idAdmin);
+				if (admin == null) {
+				    throw new IllegalArgumentException("El administrador solicitado no existe.");
+				}
 				request.setAttribute("administrador", admin);
 				request.getRequestDispatcher("/WEB-INF/jsp/administrador/formulario.jsp").forward(request, response);
 			}

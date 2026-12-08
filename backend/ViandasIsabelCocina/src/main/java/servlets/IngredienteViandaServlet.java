@@ -48,6 +48,9 @@ public class IngredienteViandaServlet extends HttpServlet {
                 int idVianda = Integer.parseInt(request.getParameter("idVianda"));
 
                 IngredienteVianda ingredienteVianda = service.buscarPorId(idIngrediente, idVianda);
+                if (ingredienteVianda == null) {
+                    throw new IllegalArgumentException("La relacion ingrediente-vianda solicitada no existe.");
+                }
                 request.setAttribute("ingredienteVianda", ingredienteVianda);
 
                 LinkedList<Vianda> listaViandas = service.listarViandas();

@@ -32,12 +32,23 @@ public class IngredienteViandaService {
 
     public void guardar(int idIngrediente, int idVianda, Double cantidad) {
 
+        if (cantidad == null || cantidad.isNaN() || cantidad.isInfinite() || cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad debe ser un numero mayor a 0.");
+        }
+
+        Vianda vianda = dataVianda.getById(idVianda);
+        if (vianda == null) {
+            throw new IllegalArgumentException("La vianda seleccionada no existe.");
+        }
+        Ingrediente ingrediente = dataIngrediente.getById(idIngrediente);
+        if (ingrediente == null) {
+            throw new IllegalArgumentException("El ingrediente seleccionado no existe.");
+        }
+
         IngredienteVianda existente = dataIngredienteVianda.getById(idIngrediente, idVianda);
 
         if (existente == null) {
 
-            Vianda vianda = dataVianda.getById(idVianda);
-            Ingrediente ingrediente = dataIngrediente.getById(idIngrediente);
             IngredienteVianda nuevo = new IngredienteVianda(vianda, ingrediente, cantidad);
             dataIngredienteVianda.setIngredienteVianda(nuevo);
 

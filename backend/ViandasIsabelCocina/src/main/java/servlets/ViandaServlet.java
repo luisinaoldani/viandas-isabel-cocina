@@ -40,6 +40,9 @@ public class ViandaServlet extends HttpServlet {
 
                 int idVianda = Integer.parseInt(request.getParameter("idVianda"));
                 Vianda vianda = service.buscarPorId(idVianda);
+                if (vianda == null) {
+                    throw new IllegalArgumentException("La vianda solicitada no existe.");
+                }
                 request.setAttribute("vianda", vianda);
                 request.getRequestDispatcher("/WEB-INF/jsp/vianda/formulario.jsp").forward(request, response);
 

@@ -40,6 +40,9 @@ public class IngredienteServlet extends HttpServlet {
 
                 int idIngrediente = Integer.parseInt(request.getParameter("idIngrediente"));
                 Ingrediente ingrediente = service.buscarPorId(idIngrediente);
+                if (ingrediente == null) {
+                    throw new IllegalArgumentException("El ingrediente solicitado no existe.");
+                }
                 request.setAttribute("ingrediente", ingrediente);
                 request.getRequestDispatcher("/WEB-INF/jsp/ingrediente/formulario.jsp").forward(request, response);
             }

@@ -40,6 +40,9 @@ public class EmpresaServlet extends HttpServlet {
 
 				int idUsuario = Integer.parseInt(request.getParameter("idUsuario"));
 				Empresa empresa = service.buscarPorId(idUsuario);
+				if (empresa == null) {
+				    throw new IllegalArgumentException("La empresa solicitada no existe.");
+				}
 				request.setAttribute("empresa", empresa);
 				request.getRequestDispatcher("/WEB-INF/jsp/empresa/formulario.jsp").forward(request, response);
 			}

@@ -92,4 +92,31 @@ public class DataDetallePedido {
 		}
 	}
 	
+
+	public boolean existeViandaEnPedidos(int idVianda) {
+		PreparedStatement stmt = null;
+		ResultSet rs = null;
+
+		try {
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"SELECT 1 FROM detalle_pedido WHERE idVianda = ? LIMIT 1");
+			stmt.setInt(1, idVianda);
+			rs = stmt.executeQuery();
+			return rs.next();
+
+		} catch (SQLException e) {
+			throw new RuntimeException("No se pudo verificar si la vianda esta en pedidos.", e);
+
+		} finally {
+			try {
+				if (rs != null) { rs.close(); }
+				if (stmt != null) { stmt.close(); }
+				DbConnector.getInstancia().releaseConn();
+
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+
 }

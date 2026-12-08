@@ -40,7 +40,16 @@ public class EmpresaProcesar extends HttpServlet {
 				String telefono = request.getParameter("telefono");
 				String domicilio = request.getParameter("domicilio");
 				String diaPedidoSemanal = request.getParameter("diaPedidoSemanal");
-				int cantEmpleados = Integer.parseInt(request.getParameter("cantEmpleados"));
+				String cantEmpleadosTexto = request.getParameter("cantEmpleados");
+				if (cantEmpleadosTexto == null || cantEmpleadosTexto.trim().isEmpty()) {
+					throw new IllegalArgumentException("La cantidad de empleados es obligatoria.");
+				}
+				int cantEmpleados;
+				try {
+					cantEmpleados = Integer.parseInt(cantEmpleadosTexto.trim());
+				} catch (NumberFormatException e) {
+					throw new IllegalArgumentException("La cantidad de empleados debe ser un numero entero.");
+				}
 
 				service.guardar(id, nombre, apellido, email, password, cuit, nombreNegocio, telefono, domicilio,
 						diaPedidoSemanal, cantEmpleados);

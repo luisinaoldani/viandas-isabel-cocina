@@ -33,4 +33,22 @@ public class DataLogin {
             db.releaseConn();
         }
     }
+
+    // Indica si ya hay otro usuario (de cualquier rol) con ese email. idExcluido = 0 si el usuario es nuevo.
+    public boolean existeEmail(String email, int idExcluido) {
+        DbConnector db = DbConnector.getInstancia();
+        Connection conn = db.getConn();
+        try (PreparedStatement stmt = conn.prepareStatement(
+                "SELECT COUNT(*) FROM usuario WHERE email = ? AND idUsuario <> ?")) {
+            stmt.setString(1, email);
+            stmt.setInt(2, idExcluido);
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo verificar el email.", e);
+        } finally {
+            db.releaseConn();
+        }
+    }
 }

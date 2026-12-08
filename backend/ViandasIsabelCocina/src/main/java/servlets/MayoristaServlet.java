@@ -40,6 +40,9 @@ public class MayoristaServlet extends HttpServlet {
 
 				int idUsuario = Integer.parseInt(request.getParameter("idUsuario"));
 				Mayorista mayorista = service.buscarPorId(idUsuario);
+				if (mayorista == null) {
+				    throw new IllegalArgumentException("El mayorista solicitado no existe.");
+				}
 				request.setAttribute("mayorista", mayorista);
 				request.getRequestDispatcher("/WEB-INF/jsp/mayorista/formulario.jsp").forward(request, response);
 			}

@@ -34,7 +34,16 @@ public class IngredienteProcesarServlet extends HttpServlet {
                 int idIngrediente = (idParam == null || idParam.trim().isEmpty()) ? 0 : Integer.parseInt(idParam.trim());
                 String codigo = request.getParameter("codigo");
                 String nombre = request.getParameter("nombre");
-                Double stock = Double.parseDouble(request.getParameter("stock"));
+                String stockTexto = request.getParameter("stock");
+                if (stockTexto == null || stockTexto.trim().isEmpty()) {
+                    throw new IllegalArgumentException("El stock es obligatorio.");
+                }
+                Double stock;
+                try {
+                    stock = Double.parseDouble(stockTexto.trim().replace(",", "."));
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("El stock debe ser un numero valido.");
+                }
                 String unidadMedida = request.getParameter("unidadMedida");
 
                 service.guardar(idIngrediente, codigo, nombre, stock, unidadMedida);

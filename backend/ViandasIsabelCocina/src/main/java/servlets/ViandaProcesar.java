@@ -33,7 +33,16 @@ public class ViandaProcesar extends HttpServlet {
                 String id = request.getParameter("idVianda");
                 String nombre = request.getParameter("nombre");
                 String descripcion = request.getParameter("descripcion");
-                Double precioUnitario = Double.parseDouble(request.getParameter("precioUnitario"));
+                String precioUnitarioTexto = request.getParameter("precioUnitario");
+                if (precioUnitarioTexto == null || precioUnitarioTexto.trim().isEmpty()) {
+                    throw new IllegalArgumentException("El precio unitario es obligatorio.");
+                }
+                Double precioUnitario;
+                try {
+                    precioUnitario = Double.parseDouble(precioUnitarioTexto.trim().replace(",", "."));
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("El precio unitario debe ser un numero valido.");
+                }
                 String tipo = request.getParameter("tipo");
                 boolean activa = Boolean.parseBoolean(request.getParameter("activa"));
 
