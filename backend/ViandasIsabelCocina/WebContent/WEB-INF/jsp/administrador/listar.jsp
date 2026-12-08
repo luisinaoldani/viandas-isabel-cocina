@@ -3,15 +3,18 @@
 <%@ page import="entities.Administrador" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Administradores</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+<jsp:include page="/WEB-INF/jsp/estilos.jsp" />
 </head>
 <body>
 <jsp:include page="/WEB-INF/jsp/menu.jsp" />
+<main class="page">
+<h1>Administradores</h1>
+
  <% LinkedList<Administrador> lista = (LinkedList<Administrador>) request.getAttribute("listaAdministradores"); %>
  <% String error = (String) request.getAttribute("error"); %>
  <% if (error != null) { %>
@@ -19,7 +22,8 @@
  <% } %>
 
  <a href="administrador?action=new" class="btn btn-primary">Nuevo Administrador</a>
- <table class="table table-striped">
+ <div class="table-scroll">
+<table class="table table-striped">
 <tr>
     <th>ID</th>
     <th>Nombre</th>
@@ -53,6 +57,8 @@
 <% } %>
 
  </table>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</main>
 </body>
 </html>

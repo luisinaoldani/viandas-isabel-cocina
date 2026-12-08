@@ -4,21 +4,24 @@
 <%@ page import="java.util.LinkedList" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detalle de Vianda</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+<jsp:include page="/WEB-INF/jsp/estilos.jsp" />
 </head>
 <body>
 <jsp:include page="/WEB-INF/jsp/menu.jsp" />
+<main class="page">
+
 <div class="container mt-4">
 
 <% Vianda vianda = (Vianda) request.getAttribute("vianda"); %>
 
 <h2><%= vianda.getNombre() %></h2>
 
+<div class="table-scroll">
 <table class="table">
     <tr>
         <th>Id Vianda</th>
@@ -41,6 +44,7 @@
         <td><%= vianda.isActiva() ? "Si" : "No" %></td>
     </tr>
 </table>
+</div>
 
 <h4 class="mt-4">Ingredientes</h4>
 
@@ -49,7 +53,8 @@
 <% if (receta.isEmpty()) { %>
     <p>Esta vianda todavía no tiene ingredientes cargados.</p>
 <% } else { %>
-    <table class="table table-striped">
+    <div class="table-scroll">
+<table class="table table-striped">
         <tr>
             <th>Codigo</th>
             <th>Nombre</th>
@@ -65,10 +70,12 @@
             </tr>
         <% } %>
     </table>
+</div>
 <% } %>
 
 <a href="vianda" class="btn btn-secondary">Volver al listado</a>
 
 </div>
+</main>
 </body>
 </html>

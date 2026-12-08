@@ -3,22 +3,26 @@
 <%@ page import="entities.Ingrediente" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ingredientes</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+<jsp:include page="/WEB-INF/jsp/estilos.jsp" />
 </head>
 <body>
 <jsp:include page="/WEB-INF/jsp/menu.jsp" />
+<main class="page">
+<h1>Ingredientes</h1>
+
   <% LinkedList<Ingrediente> lista = (LinkedList<Ingrediente>) request.getAttribute("listaIngredientes"); %>
   <% String error = (String) request.getAttribute("error"); %>
   <% if (error != null) { %>
     <div class="alert alert-danger" role="alert"><%= error %></div>
   <% } %>
   <a href="ingrediente?action=new" class="btn btn-primary">Nuevo ingrediente</a>
-  <table class = "table table-striped">
+  <div class="table-scroll">
+<table class = "table table-striped">
   <tr>
  	 <th>ID</th>
      <th>Código</th>
@@ -50,6 +54,8 @@
 <% } %>
      
   </table>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</main>
 </body>
 </html>

@@ -46,7 +46,7 @@ public class DataPedido {
 
 			conn.commit();
 
-		} catch (SQLException e) {
+		} catch (SQLException | RuntimeException e) {
 			try {
 				conn.rollback();
 				
@@ -176,7 +176,16 @@ public class DataPedido {
 		try {
 			conn.setAutoCommit(false);
 
-			stmtUpdate = conn.prepareStatement("UPDATE pedido SET fechaEntrega = ? WHERE numero = ?");
+            try (PreparedStatement bloqueo = conn.prepareStatement(
+                    "SELECT estado FROM pedido WHERE numero = ? FOR UPDATE")) {
+                bloqueo.setInt(1, pedido.getNumero());
+                try (ResultSet estado = bloqueo.executeQuery()) {
+                    if (!estado.next() || !"PENDIENTE_CONFIRMACION".equals(estado.getString("estado"))) {
+                        throw new IllegalArgumentException("El pedido ya no esta pendiente. Recargue el listado.");
+                    }
+                }
+            }
+            stmtUpdate = conn.prepareStatement("UPDATE pedido SET fechaEntrega = ? WHERE numero = ?");
 			stmtUpdate.setDate(1, Date.valueOf(pedido.getFechaEntrega()));
 			stmtUpdate.setInt(2, pedido.getNumero());
 			stmtUpdate.executeUpdate();
@@ -189,7 +198,7 @@ public class DataPedido {
 
 			conn.commit();
 
-		} catch (SQLException e) {
+		} catch (SQLException | RuntimeException e) {
 			try {
 				conn.rollback();
 				
@@ -197,6 +206,7 @@ public class DataPedido {
 				ex.printStackTrace();
 				
 			}
+			if (e instanceof IllegalArgumentException) { throw (IllegalArgumentException) e; }
 			throw new RuntimeException("No se pudo actualizar el pedido.", e);
 
 		} finally {
@@ -247,12 +257,13 @@ public class DataPedido {
 		try {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
 					"UPDATE pedido SET estado = 'CONFIRMADO' "
-					+ "WHERE numero = ? AND estado = 'PENDIENTE_CONFIRMACION'");
+					+ "WHERE numero = ? AND estado = 'PENDIENTE_CONFIRMACION' AND fechaEntrega >= ?");
 			stmt.setInt(1, numero);
+			stmt.setDate(2, Date.valueOf(java.time.LocalDate.now().plusDays(1)));
 			int filasAfectadas = stmt.executeUpdate();
 
 			if (filasAfectadas == 0) {
-				throw new RuntimeException("No se pudo confirmar el pedido: no existe o no esta pendiente de confirmacion.");
+				throw new RuntimeException("No se pudo confirmar el pedido: no existe, no esta pendiente o la fecha de entrega debe ser a partir de mañana.");
 			}
 
 		} catch (SQLException e) {

@@ -28,6 +28,7 @@ CREATE TABLE `detalle_pedido` (
   `numero` int unsigned NOT NULL,
   `idVianda` int NOT NULL,
   `cantidad` int NOT NULL,
+  `precioUnitario` double unsigned NOT NULL,
   PRIMARY KEY (`numero`,`idVianda`),
   KEY `fk_detalle_vianda` (`idVianda`),
   KEY `fk_detalle_pedido_idx` (`numero`),
@@ -42,7 +43,7 @@ CREATE TABLE `detalle_pedido` (
 
 LOCK TABLES `detalle_pedido` WRITE;
 /*!40000 ALTER TABLE `detalle_pedido` DISABLE KEYS */;
-INSERT INTO `detalle_pedido` VALUES (7,5,3),(7,6,2),(8,4,2),(8,6,1);
+INSERT INTO `detalle_pedido` VALUES (7,5,3,18000),(7,6,2,19000),(8,4,2,4500),(8,6,1,19000);
 /*!40000 ALTER TABLE `detalle_pedido` ENABLE KEYS */;
 UNLOCK TABLES;
 

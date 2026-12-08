@@ -2,6 +2,8 @@ package logic;
 
 import data.DataPedido;
 import entities.Pedido;
+import entities.DetallePedido;
+import java.util.HashMap;
 import entities.Usuario;
 import entities.Cliente;
 import entities.Vianda;
@@ -25,6 +27,18 @@ public class PedidoService {
 		}
 		return activas;
 	}
+
+    public LinkedList<Vianda> listarViandasParaEditar(Pedido pedido) {
+        LinkedList<Vianda> viandas = listarViandasActivas();
+        for (DetallePedido detalle : pedido.getDetalles()) {
+            Vianda vianda = detalle.getVianda();
+            viandas.removeIf(actual -> actual.getIdVianda() == vianda.getIdVianda());
+            // Mostrar el precio pactado tambien en el formulario de edicion.
+            vianda.setPrecioUnitario(detalle.getPrecioUnitario());
+            viandas.add(vianda);
+        }
+        return viandas;
+    }
 
     private void validarUsuario(Usuario usuario) {
         if (usuario == null || usuario.getIdUsuario() <= 0 ||
@@ -80,7 +94,6 @@ public class PedidoService {
 		validarFechaEntrega(fechaEntrega);
 
 		pedido.setFechaEntrega(fechaEntrega);
-		pedido.setDetalles(new LinkedList<>());
 		cargarDetalles(pedido, cantidadesPorVianda);
 
 		dataPedido.update(pedido);
@@ -93,7 +106,8 @@ public class PedidoService {
 	}
 
 	public void confirmarPedido(int numero, Usuario usuario) {
-		buscarPorId(numero, usuario);
+		Pedido pedido = buscarPorId(numero, usuario);
+		validarFechaEntrega(pedido.getFechaEntrega());
 		dataPedido.confirmar(numero);
 	}
 
@@ -113,7 +127,19 @@ public class PedidoService {
 			throw new IllegalArgumentException("Debe seleccionar al menos una vianda con cantidad mayor a 0.");
 		}
 
-		for (Map.Entry<Integer, Integer> entry : cantidadesPorVianda.entrySet()) {
+        Map<Integer, DetallePedido> anteriores = new HashMap<>();
+        for (DetallePedido detalle : pedido.getDetalles()) {
+            anteriores.put(detalle.getVianda().getIdVianda(), detalle);
+        }
+        Map<Integer, Integer> cantidades = new HashMap<>(cantidadesPorVianda);
+        // Un formulario viejo puede omitir una vianda que acaba de desactivarse.
+        for (DetallePedido anterior : anteriores.values()) {
+            if (!anterior.getVianda().isActiva()) {
+                cantidades.putIfAbsent(anterior.getVianda().getIdVianda(), anterior.getCantidad());
+            }
+        }
+        pedido.setDetalles(new LinkedList<>());
+        for (Map.Entry<Integer, Integer> entry : cantidades.entrySet()) {
 			int idVianda = entry.getKey();
 			int cantidad = entry.getValue();
 
@@ -132,12 +158,17 @@ public class PedidoService {
 			if (vianda == null) {
 				throw new IllegalArgumentException("Una de las viandas seleccionadas no existe.");
 			}
-			if (!vianda.isActiva()) {
+			DetallePedido anterior = anteriores.get(idVianda);
+			if (!vianda.isActiva() && (anterior == null || cantidad > anterior.getCantidad())) {
 				throw new IllegalArgumentException(
 						"La vianda \"" + vianda.getNombre() + "\" no esta disponible para pedidos.");
 			}
 
-			pedido.agregarDetalle(vianda, cantidad);
+			DetallePedido detalle = new DetallePedido(vianda, cantidad);
+            if (anterior != null) {
+                detalle.setPrecioUnitario(anterior.getPrecioUnitario());
+            }
+            pedido.getDetalles().add(detalle);
 		}
 
 		if (pedido.getDetalles().isEmpty()) {

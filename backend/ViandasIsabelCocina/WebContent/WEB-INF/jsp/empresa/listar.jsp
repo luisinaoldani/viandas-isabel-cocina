@@ -3,15 +3,18 @@
 <%@ page import="entities.Empresa" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Empresas</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+<jsp:include page="/WEB-INF/jsp/estilos.jsp" />
 </head>
 <body>
 <jsp:include page="/WEB-INF/jsp/menu.jsp" />
+<main class="page">
+<h1>Empresas</h1>
+
  <% LinkedList<Empresa> lista = (LinkedList<Empresa>) request.getAttribute("listaEmpresas"); %>
  <% String error = (String) request.getAttribute("error"); %>
  <% if (error != null) { %>
@@ -19,7 +22,8 @@
  <% } %>
 
  <a href="empresa?action=new" class="btn btn-primary">Nueva Empresa</a>
- <table class="table table-striped">
+ <div class="table-scroll">
+<table class="table table-striped">
 <tr>
     <th>Id</th>
     <th>Nombre</th>
@@ -57,6 +61,8 @@
 <% } %>
 
  </table>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</main>
 </body>
 </html>

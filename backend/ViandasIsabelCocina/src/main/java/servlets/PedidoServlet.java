@@ -56,7 +56,7 @@ public class PedidoServlet extends HttpServlet {
 				if (!"PENDIENTE_CONFIRMACION".equals(pedido.getEstado())) {
 					throw new IllegalArgumentException("Solo se pueden modificar pedidos pendientes de confirmacion.");
 				}
-				LinkedList<Vianda> listaViandas = service.listarViandasActivas();
+				LinkedList<Vianda> listaViandas = service.listarViandasParaEditar(pedido);
 				request.setAttribute("pedido", pedido);
 				request.setAttribute("listaViandas", listaViandas);
 				if (error != null) {

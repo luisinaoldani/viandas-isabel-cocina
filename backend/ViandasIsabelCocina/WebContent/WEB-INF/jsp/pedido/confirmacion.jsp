@@ -3,15 +3,18 @@
 <%@ page import="entities.DetallePedido" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pedido Registrado</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+<jsp:include page="/WEB-INF/jsp/estilos.jsp" />
 </head>
 <body>
 <jsp:include page="/WEB-INF/jsp/menu.jsp" />
+<main class="page">
+<h1>Confirmación del pedido</h1>
+
 <div class="container mt-4">
 
 <% Pedido pedido = (Pedido) request.getAttribute("pedido"); %>
@@ -23,6 +26,7 @@
 <p>Fecha de entrega: <%= pedido.getFechaEntrega() %></p>
 <p>Estado: <%= pedido.getEstado() %></p>
 
+<div class="table-scroll">
 <table class="table">
     <thead>
         <tr>
@@ -41,6 +45,7 @@
     <% } %>
     </tbody>
 </table>
+</div>
 
 <p><strong>Total: <%= pedido.getPrecioTotal() %></strong></p>
 
@@ -55,6 +60,7 @@
 <a href="pedido" class="btn btn-secondary">Volver al listado</a>
 
 </div>
+</main>
 </body>
 </html>
 

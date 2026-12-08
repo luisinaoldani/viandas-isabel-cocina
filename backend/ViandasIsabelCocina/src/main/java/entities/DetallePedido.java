@@ -3,6 +3,10 @@ package entities;
 public class DetallePedido {
 	private int cantidad;
 	private Vianda vianda;
+	private Double precioUnitario;
+
+	public Double getPrecioUnitario() { return precioUnitario; }
+	public void setPrecioUnitario(Double precioUnitario) { this.precioUnitario = precioUnitario; }
 
 	public int getCantidad() {
 		return cantidad;
@@ -22,7 +26,7 @@ public class DetallePedido {
 	
 	public Double getSubtotal() {
 		Double subtotal = 0.0;
-		subtotal += this.getCantidad() * this.getVianda().getPrecioUnitario();
+		subtotal += this.getCantidad() * this.getPrecioUnitario();
 		return subtotal;
 	}
 	
@@ -32,6 +36,7 @@ public class DetallePedido {
 	public DetallePedido(Vianda vianda, int cantidad) {
 		this.vianda = vianda;
 		this.cantidad = cantidad;
+		this.precioUnitario = vianda.getPrecioUnitario();
 	}
 
 }

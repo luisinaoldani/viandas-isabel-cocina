@@ -5,22 +5,26 @@
 <%@ page import="entities.Ingrediente" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IngredienteVianda</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+<jsp:include page="/WEB-INF/jsp/estilos.jsp" />
 </head>
 <body>
 <jsp:include page="/WEB-INF/jsp/menu.jsp" />
+<main class="page">
+<h1>Ingredientes de viandas</h1>
+
    <% LinkedList<IngredienteVianda> lista = (LinkedList<IngredienteVianda>) request.getAttribute("listaIngredienteVianda"); %>
   <% String error = (String) request.getAttribute("error"); %>
   <% if (error != null) { %>
     <div class="alert alert-danger" role="alert"><%= error %></div>
   <% } %>
   <a href="ingredienteVianda?action=new" class="btn btn-primary">Nuevo Ingrediente_Vianda</a>
-  <table class = "table table-striped">
+  <div class="table-scroll">
+<table class = "table table-striped">
   <tr>
      <th>Vianda</th>
      <th>Ingrediente</th>
@@ -49,7 +53,9 @@
 <% } %>
 
   </table>
+</div>
     
    
+</main>
 </body>
 </html>

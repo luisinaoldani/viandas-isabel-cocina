@@ -3,15 +3,18 @@
 <%@ page import="entities.Pedido" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pedidos</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+<jsp:include page="/WEB-INF/jsp/estilos.jsp" />
 </head>
 <body>
 <jsp:include page="/WEB-INF/jsp/menu.jsp" />
+<main class="page">
+<h1>Pedidos</h1>
+
 <div class="container mt-4">
 
 <% LinkedList<Pedido> listaPedidos = (LinkedList<Pedido>) request.getAttribute("listaPedidos"); %>
@@ -31,6 +34,7 @@
     <a href="pedido?estado=CONFIRMADO" class="btn btn-outline-success mb-3">Ver pedidos confirmados</a>
 <% } %>
 
+<div class="table-scroll">
 <table class="table table-striped">
 <tr>
     <th>Numero</th>
@@ -73,7 +77,9 @@
     </tr>
 <% } %>
 </table>
+</div>
 
 </div>
+</main>
 </body>
 </html>

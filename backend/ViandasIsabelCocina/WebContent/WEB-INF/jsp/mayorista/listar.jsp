@@ -3,15 +3,18 @@
 <%@ page import="entities.Mayorista" %>
 
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mayoristas</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+<jsp:include page="/WEB-INF/jsp/estilos.jsp" />
 </head>
 <body>
 <jsp:include page="/WEB-INF/jsp/menu.jsp" />
+<main class="page">
+<h1>Mayoristas</h1>
+
  <% LinkedList<Mayorista> lista = (LinkedList<Mayorista>) request.getAttribute("listaMayoristas"); %>
  <% String error = (String) request.getAttribute("error"); %>
  <% if (error != null) { %>
@@ -19,7 +22,8 @@
  <% } %>
 
  <a href="mayorista?action=new" class="btn btn-primary">Nuevo Mayorista</a>
- <table class="table table-striped">
+ <div class="table-scroll">
+<table class="table table-striped">
 <tr>
     <th>Id</th>
     <th>Nombre</th>
@@ -57,6 +61,8 @@
 <% } %>
 
  </table>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</main>
 </body>
 </html>

@@ -18,7 +18,7 @@ public class DataDetallePedido {
 
 		try {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT dp.cantidad, v.idVianda, v.nombre, v.descripcion, v.precioUnitario, v.tipo, v.activa "
+					"SELECT dp.precioUnitario AS precioVenta, dp.cantidad, v.idVianda, v.nombre, v.descripcion, v.precioUnitario, v.tipo, v.activa "
 					+ "FROM detalle_pedido dp "
 					+ "JOIN vianda v ON v.idVianda = dp.idVianda "
 					+ "WHERE dp.numero = ?");
@@ -35,6 +35,7 @@ public class DataDetallePedido {
 				v.setActiva(rs.getBoolean("activa"));
 
 				DetallePedido d = new DetallePedido(v, rs.getInt("cantidad"));
+				d.setPrecioUnitario(rs.getDouble("precioVenta"));
 				detallesPedido.add(d);
 			}
 
@@ -63,10 +64,11 @@ public class DataDetallePedido {
 		
 		try {
 			stmt = conn.prepareStatement(
-					"INSERT INTO detalle_pedido (numero, idVianda, cantidad) VALUES (?, ?, ?)");
+					"INSERT INTO detalle_pedido (numero, idVianda, cantidad, precioUnitario) VALUES (?, ?, ?, ?)");
 			stmt.setInt(1, numeroPedido);
 			stmt.setInt(2, d.getVianda().getIdVianda());
 			stmt.setInt(3, d.getCantidad());
+			stmt.setDouble(4, d.getPrecioUnitario());
 			stmt.executeUpdate();
 
 		} finally {
