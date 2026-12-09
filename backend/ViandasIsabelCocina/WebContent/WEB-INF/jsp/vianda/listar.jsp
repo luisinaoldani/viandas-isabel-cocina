@@ -18,7 +18,7 @@
  <% LinkedList <Vianda> lista = (LinkedList<Vianda>) request.getAttribute("listaViandas"); %>
  <% String error = (String) request.getAttribute("error"); %>
  <% if (error != null) { %>
-    <div class="alert alert-danger" role="alert"><%= error %></div>
+    <div class="alert alert-danger" role="alert"><%= util.Html.esc(error) %></div>
  <% } %>
 
  <a href ="vianda?action=new" class ="btn btn-primary">Nueva Vianda</a>
@@ -35,24 +35,24 @@
 </tr>
     <% for (Vianda via: lista){ %>
    <tr>
-   <td><%= via.getIdVianda() %> </td>
-   <td><%= via.getNombre() %> </td>
-   <td><%= via.getDescripcion() %> </td>
-   <td><%= via.getPrecioUnitario() %> </td>
-   <td><%= via.getTipo()%> </td>
-   <td><%= via.isActiva()  ? "Si": "No" %> </td>
+   <td><%= util.Html.esc(via.getIdVianda()) %> </td>
+   <td><%= util.Html.esc(via.getNombre()) %> </td>
+   <td><%= util.Html.esc(via.getDescripcion()) %> </td>
+   <td><%= util.Html.esc(via.getPrecioUnitario()) %> </td>
+   <td><%= util.Html.esc(via.getTipo()) %> </td>
+   <td><%= util.Html.esc(via.isActiva()  ? "Si": "No") %> </td>
    <td>
    
-  <a href="vianda?action=edit&idVianda=<%= via.getIdVianda() %>" class="btn btn-warning btn-sm">Editar</a>
+  <a href="vianda?action=edit&idVianda=<%= util.Html.esc(via.getIdVianda()) %>" class="btn btn-warning btn-sm">Editar</a>
   
-  <a href="vianda?action=detalle&idVianda=<%= via.getIdVianda() %>" class="btn btn-info btn-sm">Ver detalle</a>
+  <a href="vianda?action=detalle&idVianda=<%= util.Html.esc(via.getIdVianda()) %>" class="btn btn-info btn-sm">Ver detalle</a>
    
      <form action="ViandaProcesar" method="post" style="display:inline"
-          onsubmit="return confirm('¿Estas seguro que queres eliminar la vianda &quot;<%= via.getNombre() %>&quot;?');">
+          onsubmit="return confirm('¿Estas seguro que queres eliminar la vianda &quot;<%= util.Html.escJs(via.getNombre()) %>&quot;?');">
     <input type="hidden" name="accion" value="eliminar">
-    <input type="hidden" name="idVianda" value="<%= via.getIdVianda() %>">
+    <input type="hidden" name="idVianda" value="<%= util.Html.esc(via.getIdVianda()) %>">
     <button type ="submit" class="btn btn-danger btn-sm">Eliminar</button>
-   <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+   <input type="hidden" name="csrf" value="<%= util.Html.esc(session.getAttribute("csrf")) %>">
 </form>
    
     </td>

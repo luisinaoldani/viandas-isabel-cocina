@@ -20,7 +20,7 @@
    <% LinkedList<IngredienteVianda> lista = (LinkedList<IngredienteVianda>) request.getAttribute("listaIngredienteVianda"); %>
   <% String error = (String) request.getAttribute("error"); %>
   <% if (error != null) { %>
-    <div class="alert alert-danger" role="alert"><%= error %></div>
+    <div class="alert alert-danger" role="alert"><%= util.Html.esc(error) %></div>
   <% } %>
   <a href="ingredienteVianda?action=new" class="btn btn-primary">Nuevo Ingrediente_Vianda</a>
   <div class="table-scroll">
@@ -33,19 +33,19 @@
   </tr>
   <% for (IngredienteVianda iv : lista) { %>
   <tr>
-  <td><%= iv.getVianda().getNombre() %></td>
-  <td><%= iv.getIngrediente().getNombre() %></td>
-  <td><%= iv.getCantidad() %></td>
+  <td><%= util.Html.esc(iv.getVianda().getNombre()) %></td>
+  <td><%= util.Html.esc(iv.getIngrediente().getNombre()) %></td>
+  <td><%= util.Html.esc(iv.getCantidad()) %></td>
   <td>
 
-  <a href ="ingredienteVianda?action=edit&idIngrediente=<%= iv.getIngrediente().getIdIngrediente() %>&idVianda=<%= iv.getVianda().getIdVianda() %>" class ="btn btn-warning btn-sm">Editar</a>
+  <a href ="ingredienteVianda?action=edit&idIngrediente=<%= util.Html.esc(iv.getIngrediente().getIdIngrediente()) %>&idVianda=<%= util.Html.esc(iv.getVianda().getIdVianda()) %>" class ="btn btn-warning btn-sm">Editar</a>
 
   <form action ="IngredienteViandaProcesar" method="post" style="display:inline">
     <input type="hidden" name="accion" value="eliminar">
-    <input type="hidden" name="idIngrediente" value="<%= iv.getIngrediente().getIdIngrediente() %>">
-    <input type="hidden" name="idVianda" value="<%= iv.getVianda().getIdVianda() %>">
+    <input type="hidden" name="idIngrediente" value="<%= util.Html.esc(iv.getIngrediente().getIdIngrediente()) %>">
+    <input type="hidden" name="idVianda" value="<%= util.Html.esc(iv.getVianda().getIdVianda()) %>">
     <button type ="submit" class="btn btn-danger btn-sm">Eliminar</button>
-   <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+   <input type="hidden" name="csrf" value="<%= util.Html.esc(session.getAttribute("csrf")) %>">
 </form>
 
    </td>

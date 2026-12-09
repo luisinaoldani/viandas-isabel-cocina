@@ -19,19 +19,24 @@
 
   <form action = "ViandaProcesar" method ="post">
   
-   <input type="hidden" name="idVianda" value="<%= (via != null) ? via.getIdVianda() : "" %>">
+   <input type="hidden" name="idVianda" value="<%= util.Html.esc((via != null) ? via.getIdVianda() : "") %>">
   
   <label class="form-label">Nombre:</label>
-    <input type="text" class="form-control" name="nombre" value="<%= (via != null) ? via.getNombre() : "" %>">
+    <input type="text" class="form-control" name="nombre" value="<%= util.Html.esc((via != null) ? via.getNombre() : "") %>">
     
     <label class="form-label">Descripción:</label>
-    <input type="text" class="form-control" name="descripcion" value="<%= (via != null) ? via.getDescripcion() : "" %>">
+    <input type="text" class="form-control" name="descripcion" value="<%= util.Html.esc((via != null) ? via.getDescripcion() : "") %>">
     
      <label class="form-label">Precio Unitario:</label>
-    <input type="text" class="form-control" name="precioUnitario" value="<%= (via != null) ? ("" + via.getPrecioUnitario()) : "" %>">
+    <input type="text" class="form-control" name="precioUnitario" value="<%= util.Html.esc((via != null) ? ("" + via.getPrecioUnitario()) : "") %>">
   
        <label class="form-label">Tipo:</label>
-    <input type="text" class="form-control" name="tipo" value="<%= (via != null) ?   via.getTipo() : "" %>">
+<select class="form-control" name="tipo" required>
+    <option value="">Elegir tipo</option>
+<% for (String tipoOpcion : logic.ViandaService.TIPOS) { %>
+    <option value="<%= util.Html.esc(tipoOpcion) %>" <%= (via != null && tipoOpcion.equals(via.getTipo())) ? "selected" : "" %>><%= util.Html.esc(tipoOpcion) %></option>
+<% } %>
+</select>
     
         <label class="form-label">Activa:</label>
 <select class="form-control" name="activa">
@@ -41,7 +46,7 @@
 
  <button type="submit" class="btn btn-primary">Guardar</button>
  <a href="vianda" class="btn btn-secondary">Cancelar</a>
-  <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+  <input type="hidden" name="csrf" value="<%= util.Html.esc(session.getAttribute("csrf")) %>">
 </form>
 
 </main>

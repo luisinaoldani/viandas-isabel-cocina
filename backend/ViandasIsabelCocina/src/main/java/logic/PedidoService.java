@@ -107,8 +107,22 @@ public class PedidoService {
 	}
 
 	public void cancelarPedido(int numero, Usuario usuario) {
-		buscarPorId(numero, usuario);
+		Pedido pedido = buscarPorId(numero, usuario);
+		if (!"Administrador".equals(usuario.getRol()) && !puedeCancelarCliente(pedido)) {
+			throw new IllegalArgumentException("No podes cancelar el pedido el dia de la entrega ni despues de entregado.");
+		}
 		dataPedido.cancelar(numero, "Administrador".equals(usuario.getRol()));
+	}
+
+	/**
+	 * Un cliente no puede cancelar un pedido el dia de la entrega ni despues (ya entregado).
+	 * El carrito se puede descartar siempre.
+	 */
+	public static boolean puedeCancelarCliente(Pedido pedido) {
+		if ("CARRITO".equals(pedido.getEstado())) {
+			return true;
+		}
+		return pedido.getFechaEntrega() != null && pedido.getFechaEntrega().isAfter(LocalDate.now());
 	}
 
 	public void confirmarPedido(int numero, Usuario usuario) {

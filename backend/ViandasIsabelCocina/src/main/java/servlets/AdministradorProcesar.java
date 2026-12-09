@@ -26,7 +26,8 @@ public class AdministradorProcesar extends HttpServlet {
 			if (accion != null && accion.equals("eliminar")) {
 
 				int idAdministrador = Integer.parseInt(request.getParameter("idAdministrador"));
-				service.eliminar(idAdministrador);
+				entities.Usuario usuarioActual = (entities.Usuario) request.getSession().getAttribute("usuario");
+				service.eliminar(idAdministrador, usuarioActual);
 
 			} else {
 

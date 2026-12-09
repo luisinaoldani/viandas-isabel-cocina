@@ -18,7 +18,7 @@
  <% LinkedList<Empresa> lista = (LinkedList<Empresa>) request.getAttribute("listaEmpresas"); %>
  <% String error = (String) request.getAttribute("error"); %>
  <% if (error != null) { %>
-    <div class="alert alert-danger" role="alert"><%= error %></div>
+    <div class="alert alert-danger" role="alert"><%= util.Html.esc(error) %></div>
  <% } %>
 
  <a href="empresa?action=new" class="btn btn-primary">Nueva Empresa</a>
@@ -36,23 +36,23 @@
 </tr>
     <% for (Empresa e : lista) { %>
    <tr>
-   <td><%= e.getIdUsuario() %></td>
-   <td><%= e.getNombre() %></td>
-   <td><%= e.getApellido() %></td>
-   <td><%= e.getEmail() %></td>
-   <td><%= e.getNombreNegocio() %></td>
-   <td><%= e.getDiaPedidoSemanal() %></td>
-   <td><%= e.getCantEmpleados() %></td>
+   <td><%= util.Html.esc(e.getIdUsuario()) %></td>
+   <td><%= util.Html.esc(e.getNombre()) %></td>
+   <td><%= util.Html.esc(e.getApellido()) %></td>
+   <td><%= util.Html.esc(e.getEmail()) %></td>
+   <td><%= util.Html.esc(e.getNombreNegocio()) %></td>
+   <td><%= util.Html.esc(e.getDiaPedidoSemanal()) %></td>
+   <td><%= util.Html.esc(e.getCantEmpleados()) %></td>
    <td>
 
-  <a href="empresa?action=edit&idUsuario=<%= e.getIdUsuario() %>" class="btn btn-warning btn-sm">Editar</a>
+  <a href="empresa?action=edit&idUsuario=<%= util.Html.esc(e.getIdUsuario()) %>" class="btn btn-warning btn-sm">Editar</a>
 
      <form action="EmpresaProcesar" method="post" style="display:inline"
-          onsubmit="return confirm('¿Estás seguro que querés eliminar la empresa &quot;<%= e.getNombreNegocio() %>&quot;?');">
+          onsubmit="return confirm('¿Estás seguro que querés eliminar la empresa &quot;<%= util.Html.escJs(e.getNombreNegocio()) %>&quot;?');">
     <input type="hidden" name="accion" value="eliminar">
-    <input type="hidden" name="idUsuario" value="<%= e.getIdUsuario() %>">
+    <input type="hidden" name="idUsuario" value="<%= util.Html.esc(e.getIdUsuario()) %>">
     <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-   <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+   <input type="hidden" name="csrf" value="<%= util.Html.esc(session.getAttribute("csrf")) %>">
 </form>
 
     </td>

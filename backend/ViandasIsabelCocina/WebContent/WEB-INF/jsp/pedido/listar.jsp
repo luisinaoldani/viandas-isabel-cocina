@@ -21,7 +21,7 @@
 <% String estadoFiltro = (String) request.getAttribute("estadoFiltro"); %>
 <% String error = (String) request.getAttribute("error"); %>
 <% if (error != null) { %>
-    <div class="alert alert-danger" role="alert"><%= error %></div>
+    <div class="alert alert-danger" role="alert"><%= util.Html.esc(error) %></div>
 <% } %>
 
 <% if (session.getAttribute("usuario") instanceof entities.Cliente) { %>
@@ -36,7 +36,7 @@
        for (String[] opcion : estados) {
            if ("CARRITO".equals(opcion[0]) && !(session.getAttribute("usuario") instanceof entities.Cliente)) continue;
     %>
-    <option value="<%= opcion[0] %>" <%= opcion[0].equals(estadoFiltro) ? "selected" : "" %>><%= opcion[1] %></option>
+    <option value="<%= util.Html.esc(opcion[0]) %>" <%= opcion[0].equals(estadoFiltro) ? "selected" : "" %>><%= util.Html.esc(opcion[1]) %></option>
     <% } %>
 </select>
 <button class="btn" type="submit">Filtrar</button>
@@ -56,12 +56,12 @@
 <% } %>
 <% for (Pedido p : listaPedidos) { %>
     <tr>
-        <td><%= p.getNumero() %></td>
-        <td><%= p.getFechaRealizado() %></td>
-        <td><%= p.getFechaEntrega() %></td>
-        <td><%= p.getEstadoDescripcion() %></td>
+        <td><%= util.Html.esc(p.getNumero()) %></td>
+        <td><%= util.Html.esc(p.getFechaRealizado()) %></td>
+        <td><%= util.Html.esc(p.getFechaEntrega()) %></td>
+        <td><%= util.Html.esc(p.getEstadoDescripcion()) %></td>
         <td>
-            <a href="pedido?action=detalle&numero=<%= p.getNumero() %>" class="btn btn-info btn-sm">Ver detalle</a>
+            <a href="pedido?action=detalle&numero=<%= util.Html.esc(p.getNumero()) %>" class="btn btn-info btn-sm">Ver detalle</a>
 
             <% request.setAttribute("pedidoAcciones", p); %>
             <jsp:include page="/WEB-INF/jsp/pedido/acciones.jsp" />
