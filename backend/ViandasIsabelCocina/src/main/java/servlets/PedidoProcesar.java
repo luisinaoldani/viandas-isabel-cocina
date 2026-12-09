@@ -28,7 +28,35 @@ public class PedidoProcesar extends HttpServlet {
 
 		try {
 
-			if (accion != null && accion.equals("cancelar")) {
+            if ("guardarCarrito".equals(accion) || "guardarEnviar".equals(accion)) {
+                try {
+                    String numeroTexto = request.getParameter("numero");
+                    Pedido carrito;
+                    if (numeroTexto == null || numeroTexto.isEmpty()) {
+                        carrito = service.crearPedido(leerFecha(request), leerCantidades(request), usuario);
+                    } else {
+                        carrito = service.actualizarPedido(Integer.parseInt(numeroTexto), leerFecha(request), leerCantidades(request), usuario);
+                    }
+                    if ("guardarEnviar".equals(accion)) {
+                        service.enviarPedido(carrito.getNumero(), usuario);
+                        response.sendRedirect("pedido?action=detalle&numero=" + carrito.getNumero());
+                    } else {
+                        response.sendRedirect("pedido?action=carrito&guardado=1");
+                    }
+                } catch (SecurityException e) {
+                    throw e;
+                } catch (RuntimeException e) {
+                    response.sendRedirect("pedido?action=carrito&error=" + encodar(e.getMessage()));
+                }
+            } else if ("enviar".equals(accion)) {
+                int numero = Integer.parseInt(request.getParameter("numero"));
+                service.enviarPedido(numero, usuario);
+                response.sendRedirect("pedido?action=detalle&numero=" + numero);
+            } else if ("rechazar".equals(accion)) {
+                int numero = Integer.parseInt(request.getParameter("numero"));
+                service.rechazarPedido(numero, usuario);
+                response.sendRedirect("pedido?action=detalle&numero=" + numero);
+            } else if (accion != null && accion.equals("cancelar")) {
 
 				int numero = Integer.parseInt(request.getParameter("numero"));
 				service.cancelarPedido(numero, usuario);
@@ -58,7 +86,7 @@ public class PedidoProcesar extends HttpServlet {
 					response.sendRedirect("pedido?action=edit&numero=" + numero + "&error=" + encodar(e.getMessage()));
 				}
 
-			} else {
+			} else if (accion == null || "crear".equals(accion)) {
 
 				try {
 					LocalDate fechaEntrega = leerFecha(request);
@@ -66,7 +94,7 @@ public class PedidoProcesar extends HttpServlet {
 
 					Pedido pedido = service.crearPedido(fechaEntrega, cantidades, usuario);
 					// Redirect (patron Post-Redirect-Get): si el usuario refresca la pagina no se duplica el pedido
-					response.sendRedirect("pedido?action=confirmacion&numero=" + pedido.getNumero());
+					response.sendRedirect("pedido?action=detalle&numero=" + pedido.getNumero());
 
 				} catch (SecurityException e) {
 					response.sendError(HttpServletResponse.SC_FORBIDDEN, "Pedido no disponible para este usuario.");
@@ -74,7 +102,9 @@ public class PedidoProcesar extends HttpServlet {
 				} catch (RuntimeException e) {
 					response.sendRedirect("pedido?action=new&error=" + encodar(e.getMessage()));
 				}
-			}
+			} else {
+                throw new IllegalArgumentException("Accion de pedido no valida.");
+            }
 
 		} catch (SecurityException e) {
 			response.sendError(HttpServletResponse.SC_FORBIDDEN, "Pedido no disponible para este usuario.");

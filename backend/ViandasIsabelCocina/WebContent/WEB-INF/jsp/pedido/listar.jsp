@@ -25,14 +25,22 @@
 <% } %>
 
 <% if (session.getAttribute("usuario") instanceof entities.Cliente) { %>
-<a href="pedido?action=new" class="btn btn-primary mb-3">Nuevo Pedido</a>
+<a href="pedido?action=carrito" class="btn btn-primary mb-3">Ir al carrito</a>
 <% } %>
 
-<% if ("CONFIRMADO".equals(estadoFiltro)) { %>
-    <a href="pedido" class="btn btn-outline-secondary mb-3">Ver todos los pedidos</a>
-<% } else { %>
-    <a href="pedido?estado=CONFIRMADO" class="btn btn-outline-success mb-3">Ver pedidos confirmados</a>
-<% } %>
+<form action="pedido" method="get" class="mb-3">
+<label for="estadoFiltro" class="form-label">Estado</label>
+<select name="estado" id="estadoFiltro" class="form-control">
+    <option value="">Todos</option>
+    <% String[][] estados = {{"PENDIENTE_CONFIRMACION", "Pendiente"}, {"CONFIRMADO", "Confirmado"}, {"RECHAZADO", "Rechazado"}, {"CANCELADO", "Cancelado"}};
+       for (String[] opcion : estados) {
+           if ("CARRITO".equals(opcion[0]) && !(session.getAttribute("usuario") instanceof entities.Cliente)) continue;
+    %>
+    <option value="<%= opcion[0] %>" <%= opcion[0].equals(estadoFiltro) ? "selected" : "" %>><%= opcion[1] %></option>
+    <% } %>
+</select>
+<button class="btn" type="submit">Filtrar</button>
+</form>
 
 <div class="table-scroll">
 <table class="table table-striped">
@@ -43,36 +51,20 @@
     <th>Estado</th>
     <th>Acciones</th>
 </tr>
+<% if (listaPedidos.isEmpty()) { %>
+<tr><td colspan="5">No hay pedidos para mostrar.</td></tr>
+<% } %>
 <% for (Pedido p : listaPedidos) { %>
     <tr>
         <td><%= p.getNumero() %></td>
         <td><%= p.getFechaRealizado() %></td>
         <td><%= p.getFechaEntrega() %></td>
-        <td><%= p.getEstado() %></td>
+        <td><%= p.getEstadoDescripcion() %></td>
         <td>
             <a href="pedido?action=detalle&numero=<%= p.getNumero() %>" class="btn btn-info btn-sm">Ver detalle</a>
 
-            <% if ("PENDIENTE_CONFIRMACION".equals(p.getEstado())) { %>
-                <a href="pedido?action=edit&numero=<%= p.getNumero() %>" class="btn btn-warning btn-sm">Editar</a>
-
-                <form action="PedidoProcesar" method="post" style="display:inline">
-                    <input type="hidden" name="accion" value="confirmar">
-                    <input type="hidden" name="numero" value="<%= p.getNumero() %>">
-                    <button type="submit" class="btn btn-success btn-sm">Confirmar</button>
-                <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
-</form>
-            <% } %>
-            
-            <% if ("PENDIENTE_CONFIRMACION".equals(p.getEstado()) || "CONFIRMADO".equals(p.getEstado())) { %>
-                <form action="PedidoProcesar" method="post" style="display:inline"
-                      onsubmit="return confirm('&iquest;Est&aacute;s seguro que quer&eacute;s cancelar el pedido N&deg; <%= p.getNumero() %>?');">
-                    <input type="hidden" name="accion" value="cancelar">
-                    <input type="hidden" name="numero" value="<%= p.getNumero() %>">
-                    <button type="submit" class="btn btn-danger btn-sm">Cancelar</button>
-                <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
-</form>
-            <% } %>
-            
+            <% request.setAttribute("pedidoAcciones", p); %>
+            <jsp:include page="/WEB-INF/jsp/pedido/acciones.jsp" />
         </td>
     </tr>
 <% } %>

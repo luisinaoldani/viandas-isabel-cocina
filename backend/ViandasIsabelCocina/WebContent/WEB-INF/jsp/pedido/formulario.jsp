@@ -12,7 +12,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pedido</title>
+<title>Carrito</title>
 <jsp:include page="/WEB-INF/jsp/estilos.jsp" />
 </head>
 <body>
@@ -36,12 +36,15 @@
    }
 %>
 
-<h2><%= pedido != null ? "Editar Pedido N° " + pedido.getNumero() : "Realizar Pedido" %></h2>
+<h2>Carrito</h2>
+<% if ("1".equals(request.getParameter("guardado"))) { %>
+<p class="alert">Carrito guardado. Todavía no enviaste el pedido.</p>
+<% } %>
 
+<p>Todas las viandas que elijas forman parte de un mismo pedido. Podés guardar el carrito para continuar después o enviar el pedido al administrador.</p>
 <form action="PedidoProcesar" method="post">
 
 <% if (pedido != null) { %>
-    <input type="hidden" name="accion" value="actualizar">
     <input type="hidden" name="numero" value="<%= pedido.getNumero() %>">
 <% } %>
 
@@ -74,7 +77,7 @@
                 <td><%= v.getPrecioUnitario() %></td>
                 <td>
                     <input type="number" min="0" max="1000" step="1" class="form-control"
-                           name="cantidad_<%= v.getIdVianda() %>"
+                           name="cantidad_<%= v.getIdVianda() %>" data-precio="<%= v.getPrecioUnitario() %>"
                            value="<%= cantidadActual != null ? cantidadActual : 0 %>">
                 </td>
             </tr>
@@ -83,14 +86,28 @@
     </table>
 </div>
 
-    <button type="submit" class="btn btn-primary">
-        <%= pedido != null ? "Guardar Cambios" : "Realizar Pedido" %>
-    </button>
-    <a href="pedido" class="btn btn-secondary">Cancelar</a>
+    <p><strong>Total: $<span id="totalCarrito">0.00</span></strong></p>
+    <button type="submit" class="btn" name="accion" value="guardarCarrito">Guardar carrito</button>
+    <button type="submit" class="btn btn-primary" name="accion" value="guardarEnviar">Enviar pedido</button>
+    <a href="pedido" class="btn btn-secondary">Ver mis pedidos</a>
 <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
 </form>
 </div>
 </main>
+<script>
+(function () {
+    var cantidades = document.querySelectorAll('input[data-precio]');
+    function actualizarTotal() {
+        var total = 0;
+        cantidades.forEach(function (campo) {
+            total += Math.max(0, Number(campo.value) || 0) * Number(campo.dataset.precio);
+        });
+        document.getElementById('totalCarrito').textContent = total.toFixed(2);
+    }
+    cantidades.forEach(function (campo) { campo.addEventListener('input', actualizarTotal); });
+    actualizarTotal();
+})();
+</script>
 </body>
 </html>
 

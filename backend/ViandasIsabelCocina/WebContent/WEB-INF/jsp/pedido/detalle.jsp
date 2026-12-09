@@ -18,7 +18,7 @@
 
 <% Pedido pedido = (Pedido) request.getAttribute("pedido"); %>
 
-<h2>Pedido N° <%= pedido.getNumero() %></h2>
+<h2><%= "CARRITO".equals(pedido.getEstado()) ? "Carrito" : "Pedido N° " + pedido.getNumero() %></h2>
 
 <div class="table-scroll">
 <table class="table">
@@ -36,7 +36,7 @@
     </tr>
     <tr>
         <th>Estado</th>
-        <td><%= pedido.getEstado() %></td>
+        <td><%= pedido.getEstadoDescripcion() %></td>
     </tr>
 </table>
 </div>
@@ -62,9 +62,15 @@
 
 <p><strong>Total: <%= pedido.getPrecioTotal() %></strong></p>
 
-<% if ("PENDIENTE_CONFIRMACION".equals(pedido.getEstado())) { %>
-    <a href="pedido?action=edit&numero=<%= pedido.getNumero() %>" class="btn btn-warning">Editar</a>
+<% if ("CARRITO".equals(pedido.getEstado())) { %>
+<p>Tu carrito está guardado. Revisalo y elegí Enviar pedido para solicitar la confirmación del administrador.</p>
+<% } else if ("PENDIENTE_CONFIRMACION".equals(pedido.getEstado())) { %>
+<p>El pedido fue enviado y está pendiente de la decisión del administrador.</p>
 <% } %>
+<div class="pedido-acciones">
+<% request.setAttribute("pedidoAcciones", pedido); %>
+<jsp:include page="/WEB-INF/jsp/pedido/acciones.jsp" />
+</div>
 <a href="pedido" class="btn btn-secondary">Volver al listado</a>
 
 </div>

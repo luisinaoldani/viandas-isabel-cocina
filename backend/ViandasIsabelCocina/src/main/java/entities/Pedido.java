@@ -40,7 +40,19 @@ public class Pedido {
 	public void setFechaCancelacion(LocalDate fechaCancelacion) {
 		this.fechaCancelacion = fechaCancelacion;
 	}
-	public String getEstado() {
+	public String getEstadoDescripcion() {
+        if (estado == null) return "Sin estado";
+        switch (estado) {
+            case "CARRITO": return "Carrito";
+            case "PENDIENTE_CONFIRMACION": return "Pendiente";
+            case "CONFIRMADO": return "Confirmado";
+            case "RECHAZADO": return "Rechazado";
+            case "CANCELADO": return "Cancelado";
+            default: return estado;
+        }
+    }
+
+    public String getEstado() {
 		return estado;
 	}
 	public void setEstado(String estado) {
@@ -78,6 +90,6 @@ public class Pedido {
 	    this.detalles = new LinkedList<>();
 	    this.fechaRealizado = LocalDate.now();
 	    this.fechaEntrega = fechaEntrega;
-	    this.estado = "PENDIENTE_CONFIRMACION";
+	    this.estado = "CARRITO";
 	}
 }

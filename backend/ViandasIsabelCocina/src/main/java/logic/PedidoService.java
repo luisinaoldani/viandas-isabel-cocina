@@ -57,13 +57,24 @@ public class PedidoService {
     public LinkedList<Pedido> listar(String estadoFiltro, Usuario usuario) {
         validarUsuario(usuario);
         Integer idCliente = "Administrador".equals(usuario.getRol()) ? null : usuario.getIdUsuario();
+        if (estadoFiltro != null && !estadoFiltro.isEmpty()
+                && !java.util.Arrays.asList("CARRITO", "PENDIENTE_CONFIRMACION", "CONFIRMADO", "RECHAZADO", "CANCELADO").contains(estadoFiltro)) {
+            throw new IllegalArgumentException("El estado seleccionado no es valido.");
+        }
         return dataPedido.getAll(estadoFiltro, idCliente);
+    }
+
+    public Pedido buscarCarrito(Usuario usuario) {
+        validarCliente(usuario);
+        LinkedList<Pedido> carritos = dataPedido.getAll("CARRITO", usuario.getIdUsuario());
+        return carritos.isEmpty() ? null : buscarPorId(carritos.getFirst().getNumero(), usuario);
     }
 
     public Pedido buscarPorId(int numero, Usuario usuario) {
         validarUsuario(usuario);
         Pedido pedido = dataPedido.getById(numero);
-        if (pedido == null || (!"Administrador".equals(usuario.getRol()) && pedido.getIdCliente() != usuario.getIdUsuario())) {
+        if (pedido == null || ("Administrador".equals(usuario.getRol()) && "CARRITO".equals(pedido.getEstado()))
+                || (!"Administrador".equals(usuario.getRol()) && pedido.getIdCliente() != usuario.getIdUsuario())) {
             throw new SecurityException("Pedido no disponible.");
         }
         return pedido;
@@ -85,12 +96,7 @@ public class PedidoService {
 
 		Pedido pedido = buscarPorId(numero, usuario);
 
-		if (pedido == null) {
-			throw new IllegalArgumentException("El pedido no existe.");
-		}
-		if (!"PENDIENTE_CONFIRMACION".equals(pedido.getEstado())) {
-			throw new IllegalArgumentException("Solo se pueden modificar pedidos pendientes de confirmacion.");
-		}
+		validarEdicionCarrito(pedido, usuario);
 		validarFechaEntrega(fechaEntrega);
 
 		pedido.setFechaEntrega(fechaEntrega);
@@ -102,14 +108,45 @@ public class PedidoService {
 
 	public void cancelarPedido(int numero, Usuario usuario) {
 		buscarPorId(numero, usuario);
-		dataPedido.cancelar(numero);
+		dataPedido.cancelar(numero, "Administrador".equals(usuario.getRol()));
 	}
 
 	public void confirmarPedido(int numero, Usuario usuario) {
+        validarAdministrador(usuario);
 		Pedido pedido = buscarPorId(numero, usuario);
 		validarFechaEntrega(pedido.getFechaEntrega());
 		dataPedido.confirmar(numero);
 	}
+
+    public void validarEdicionCarrito(Pedido pedido, Usuario usuario) {
+        validarCliente(usuario);
+        if (pedido.getIdCliente() != usuario.getIdUsuario()) {
+            throw new SecurityException("Este carrito no pertenece al usuario.");
+        }
+        if (!"CARRITO".equals(pedido.getEstado())) {
+            throw new IllegalArgumentException("Solo se puede editar un carrito antes de enviarlo.");
+        }
+    }
+
+    private void validarAdministrador(Usuario usuario) {
+        validarUsuario(usuario);
+        if (!"Administrador".equals(usuario.getRol())) {
+            throw new SecurityException("Solo el administrador puede confirmar o rechazar pedidos.");
+        }
+    }
+
+    public void enviarPedido(int numero, Usuario usuario) {
+        Pedido pedido = buscarPorId(numero, usuario);
+        validarEdicionCarrito(pedido, usuario);
+        validarFechaEntrega(pedido.getFechaEntrega());
+        dataPedido.enviar(numero);
+    }
+
+    public void rechazarPedido(int numero, Usuario usuario) {
+        validarAdministrador(usuario);
+        buscarPorId(numero, usuario);
+        dataPedido.rechazar(numero);
+    }
 
 	private void validarFechaEntrega(LocalDate fechaEntrega) {
 		if (fechaEntrega == null) {

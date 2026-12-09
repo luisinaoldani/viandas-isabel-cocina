@@ -21,6 +21,20 @@ public class DataPedido {
 
 		try {
 			conn.setAutoCommit(false);
+            // Serializar la creacion por cliente, incluso con dos pestanas abiertas.
+            try (PreparedStatement lock = conn.prepareStatement("SELECT idUsuario FROM usuario WHERE idUsuario = ? FOR UPDATE")) {
+                lock.setInt(1, pedido.getIdCliente());
+                try (ResultSet usuario = lock.executeQuery()) {
+                    if (!usuario.next()) throw new IllegalArgumentException("Cliente no disponible.");
+                }
+            }
+            try (PreparedStatement existente = conn.prepareStatement("SELECT numero FROM pedido WHERE idCliente = ? AND estado = 'CARRITO' FOR UPDATE")) {
+                existente.setInt(1, pedido.getIdCliente());
+                try (ResultSet carrito = existente.executeQuery()) {
+                    if (carrito.next()) throw new IllegalArgumentException("Ya tenes un carrito. Abri Carrito para continuar con las viandas guardadas.");
+                }
+            }
+
 
 			stmt = conn.prepareStatement(
 					"INSERT INTO pedido (fechaRealizado, fechaEntrega, fechaCancelacion, estado, idCliente) VALUES (?, ?, ?, ?, ?)",
@@ -54,6 +68,7 @@ public class DataPedido {
 				ex.printStackTrace();
 				
 			}
+			if (e instanceof IllegalArgumentException) throw (IllegalArgumentException) e;
 			throw new RuntimeException("No se pudo registrar el pedido.", e);
 
 		} finally {
@@ -86,6 +101,7 @@ public class DataPedido {
 
 		try {
 			String sql = "SELECT numero, fechaRealizado, fechaEntrega, fechaCancelacion, estado, idCliente FROM pedido WHERE (? IS NULL OR idCliente = ?)";
+			if (idCliente == null || !"CARRITO".equals(estadoFiltro)) { sql += " AND estado <> 'CARRITO'"; }
 			if (estadoFiltro != null && !estadoFiltro.isEmpty()) {
 				sql += " AND estado = ?";
 			}
@@ -180,8 +196,8 @@ public class DataPedido {
                     "SELECT estado FROM pedido WHERE numero = ? FOR UPDATE")) {
                 bloqueo.setInt(1, pedido.getNumero());
                 try (ResultSet estado = bloqueo.executeQuery()) {
-                    if (!estado.next() || !"PENDIENTE_CONFIRMACION".equals(estado.getString("estado"))) {
-                        throw new IllegalArgumentException("El pedido ya no esta pendiente. Recargue el listado.");
+                    if (!estado.next() || !"CARRITO".equals(estado.getString("estado"))) {
+                        throw new IllegalArgumentException("El carrito ya fue enviado o cancelado. Recargue el listado.");
                     }
                 }
             }
@@ -222,13 +238,15 @@ public class DataPedido {
 	}
 	
 
-	public void cancelar(int numero) {
+	public void cancelar(int numero, boolean administrador) {
 		PreparedStatement stmt = null;
 
 		try {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
 					"UPDATE pedido SET estado = 'CANCELADO', fechaCancelacion = ? "
-					+ "WHERE numero = ? AND estado IN ('PENDIENTE_CONFIRMACION', 'CONFIRMADO')");
+					+ "WHERE numero = ? AND " + (administrador
+                            ? "estado = 'CONFIRMADO'"
+                            : "estado IN ('CARRITO', 'PENDIENTE_CONFIRMACION', 'CONFIRMADO')"));
 			stmt.setDate(1, Date.valueOf(java.time.LocalDate.now()));
 			stmt.setInt(2, numero);
 			int filasAfectadas = stmt.executeUpdate();
@@ -279,5 +297,42 @@ public class DataPedido {
 			}
 		}
 	}
+
+    public void enviar(int numero) {
+        DbConnector db = DbConnector.getInstancia();
+        Connection conn = db.getConn();
+        try (PreparedStatement stmt = conn.prepareStatement(
+                "UPDATE pedido SET estado = 'PENDIENTE_CONFIRMACION' "
+                + "WHERE numero = ? AND estado = 'CARRITO' AND fechaEntrega >= ? "
+                + "AND EXISTS (SELECT 1 FROM detalle_pedido d WHERE d.numero = pedido.numero) "
+                + "AND NOT EXISTS (SELECT 1 FROM detalle_pedido d JOIN vianda v ON v.idVianda = d.idVianda "
+                + "WHERE d.numero = pedido.numero AND v.activa = 0)")) {
+            stmt.setInt(1, numero);
+            stmt.setDate(2, Date.valueOf(java.time.LocalDate.now().plusDays(1)));
+            if (stmt.executeUpdate() != 1) {
+                throw new IllegalArgumentException("No se pudo enviar. Verifique que siga en carrito, tenga viandas activas y entrega a partir de mañana.");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo enviar el pedido.", e);
+        } finally {
+            db.releaseConn();
+        }
+    }
+
+    public void rechazar(int numero) {
+        DbConnector db = DbConnector.getInstancia();
+        Connection conn = db.getConn();
+        try (PreparedStatement stmt = conn.prepareStatement(
+                "UPDATE pedido SET estado = 'RECHAZADO' WHERE numero = ? AND estado = 'PENDIENTE_CONFIRMACION'")) {
+            stmt.setInt(1, numero);
+            if (stmt.executeUpdate() != 1) {
+                throw new IllegalArgumentException("Solo se pueden rechazar pedidos pendientes.");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo rechazar el pedido.", e);
+        } finally {
+            db.releaseConn();
+        }
+    }
 
 }

@@ -38,7 +38,7 @@ textarea { min-height: 100px; resize: vertical; }
 .table td { overflow-wrap: anywhere; }
 .table td:last-child { min-width: 150px; }
 .table td .form-control { min-width: 80px; margin: 0; }
-.table form { display: inline; }
+.table form, .pedido-acciones form { display: inline; }
 .alert { padding: 12px 15px; margin-bottom: 20px; border: 1px solid; border-radius: 4px; }
 .alert-danger { color: #8d252b; background: #fff2f2; border-color: #e8c5c7; }
 .alert-success { color: #24583c; background: #eef7f1; border-color: #c5dece; }
