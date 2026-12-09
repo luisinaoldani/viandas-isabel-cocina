@@ -9,6 +9,9 @@ import java.util.LinkedList;
 
 public class ViandaService {
 
+    /** Unicos tipos de vianda permitidos. */
+    public static final String[] TIPOS = {"Vegetariana", "Vegano", "Carne"};
+
     private DataVianda dataVianda = new DataVianda();
     private DataIngredienteVianda dataIngredienteVianda = new DataIngredienteVianda();
     private DataDetallePedido dataDetallePedido = new DataDetallePedido();
@@ -35,8 +38,8 @@ public class ViandaService {
             throw new IllegalArgumentException("El tipo es obligatorio.");
         }
         tipo = tipo.trim();
-        if (tipo.length() > 100) {
-            throw new IllegalArgumentException("El tipo no puede superar los 100 caracteres.");
+        if (!java.util.Arrays.asList(TIPOS).contains(tipo)) {
+            throw new IllegalArgumentException("El tipo debe ser Vegetariana, Vegano o Carne.");
         }
 
         if (descripcion == null) {

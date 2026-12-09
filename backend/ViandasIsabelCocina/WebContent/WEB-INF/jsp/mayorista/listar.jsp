@@ -18,7 +18,7 @@
  <% LinkedList<Mayorista> lista = (LinkedList<Mayorista>) request.getAttribute("listaMayoristas"); %>
  <% String error = (String) request.getAttribute("error"); %>
  <% if (error != null) { %>
-    <div class="alert alert-danger" role="alert"><%= error %></div>
+    <div class="alert alert-danger" role="alert"><%= util.Html.esc(error) %></div>
  <% } %>
 
  <a href="mayorista?action=new" class="btn btn-primary">Nuevo Mayorista</a>
@@ -36,23 +36,23 @@
 </tr>
     <% for (Mayorista m : lista) { %>
    <tr>
-   <td><%= m.getIdUsuario() %></td>
-   <td><%= m.getNombre() %></td>
-   <td><%= m.getApellido() %></td>
-   <td><%= m.getEmail() %></td>
-   <td><%= m.getRol() %></td>
-   <td><%= m.getCuit() %></td>
-   <td><%= m.getNombreNegocio() %></td>
+   <td><%= util.Html.esc(m.getIdUsuario()) %></td>
+   <td><%= util.Html.esc(m.getNombre()) %></td>
+   <td><%= util.Html.esc(m.getApellido()) %></td>
+   <td><%= util.Html.esc(m.getEmail()) %></td>
+   <td><%= util.Html.esc(m.getRol()) %></td>
+   <td><%= util.Html.esc(m.getCuit()) %></td>
+   <td><%= util.Html.esc(m.getNombreNegocio()) %></td>
    <td>
 
-  <a href="mayorista?action=edit&idUsuario=<%= m.getIdUsuario() %>" class="btn btn-warning btn-sm">Editar</a>
+  <a href="mayorista?action=edit&idUsuario=<%= util.Html.esc(m.getIdUsuario()) %>" class="btn btn-warning btn-sm">Editar</a>
 
      <form action="MayoristaProcesar" method="post" style="display:inline"
-          onsubmit="return confirm('¿Estás seguro que querés eliminar al mayorista &quot;<%= m.getNombre() %> <%= m.getApellido() %>&quot;?');">
+          onsubmit="return confirm('¿Estás seguro que querés eliminar al mayorista &quot;<%= util.Html.escJs(m.getNombre()) %> <%= util.Html.escJs(m.getApellido()) %>&quot;?');">
     <input type="hidden" name="accion" value="eliminar">
-    <input type="hidden" name="idUsuario" value="<%= m.getIdUsuario() %>">
+    <input type="hidden" name="idUsuario" value="<%= util.Html.esc(m.getIdUsuario()) %>">
     <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-   <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+   <input type="hidden" name="csrf" value="<%= util.Html.esc(session.getAttribute("csrf")) %>">
 </form>
 
     </td>

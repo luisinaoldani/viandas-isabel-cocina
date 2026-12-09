@@ -3,6 +3,7 @@ package logic;
 import data.DataAdministrador;
 import data.DataLogin;
 import entities.Administrador;
+import entities.Usuario;
 import java.util.LinkedList;
 
 public class AdministradorService {
@@ -81,11 +82,22 @@ public class AdministradorService {
 		}
 	}
 
-	public void eliminar(int idAdministrador) {
+	public void eliminar(int idAdministrador, Usuario usuarioActual) {
+		if (usuarioActual == null || !"Administrador".equals(usuarioActual.getRol())) {
+			throw new SecurityException("Solo un administrador puede eliminar administradores.");
+		}
+		if (usuarioActual.getIdUsuario() == idAdministrador) {
+			throw new IllegalArgumentException("No podes eliminar tu propio usuario administrador.");
+		}
 		Administrador admin = dataAdministrador.getById(idAdministrador);
 		if (admin == null) {
 			throw new IllegalArgumentException("El administrador no existe.");
 		}
-		dataAdministrador.deleteById(admin);
+		if (dataAdministrador.getAll().size() <= 1) {
+			throw new IllegalArgumentException("No se puede eliminar el ultimo administrador.");
+		}
+		if (!dataAdministrador.deleteById(admin)) {
+			throw new IllegalArgumentException("No se puede eliminar el ultimo administrador.");
+		}
 	}
 }

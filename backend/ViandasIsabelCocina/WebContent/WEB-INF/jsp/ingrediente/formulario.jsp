@@ -18,23 +18,23 @@
 <% Ingrediente ing = (Ingrediente) request.getAttribute("ingrediente"); %>
 
     <form action ="IngredienteProcesar" method="post">
-    <input type="hidden" name="idIngrediente" value="<%= ing != null ? ing.getIdIngrediente() : 0 %>">
+    <input type="hidden" name="idIngrediente" value="<%= util.Html.esc(ing != null ? ing.getIdIngrediente() : 0) %>">
 
     <label class="form-label">Nombre:</label>
-    <input type="text" class="form-control" name="nombre" value="<%= ing != null ? ing.getNombre() : "" %>">
+    <input type="text" class="form-control" name="nombre" value="<%= util.Html.esc(ing != null ? ing.getNombre() : "") %>">
 
     <label class="form-label">Código:</label>
-    <input type="text" class="form-control" name="codigo" value="<%= ing != null ? ing.getCodigo() : "" %>">
+    <input type="text" class="form-control" name="codigo" value="<%= util.Html.esc(ing != null ? ing.getCodigo() : "") %>">
 
     <label class="form-label">Stock:</label>
-    <input type="text" class="form-control" name="stock" value="<%= ing != null ? "" + ing.getStock() : "" %>">
+    <input type="text" class="form-control" name="stock" value="<%= util.Html.esc(ing != null ? "" + ing.getStock() : "") %>">
 
     <label class="form-label">Unidad de medida:</label>
-    <input type="text" class="form-control" name="unidadMedida" value="<%= ing != null ? ing.getUnidadMedida() : "" %>">
+    <input type="text" class="form-control" name="unidadMedida" value="<%= util.Html.esc(ing != null ? ing.getUnidadMedida() : "") %>">
 
     <button type="submit" class="btn btn-primary">Guardar</button>
     <a href="ingrediente" class="btn btn-secondary">Cancelar</a>
-    <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+    <input type="hidden" name="csrf" value="<%= util.Html.esc(session.getAttribute("csrf")) %>">
 </form>
 </main>
 </body>

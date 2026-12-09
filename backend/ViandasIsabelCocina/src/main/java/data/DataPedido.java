@@ -246,9 +246,13 @@ public class DataPedido {
 					"UPDATE pedido SET estado = 'CANCELADO', fechaCancelacion = ? "
 					+ "WHERE numero = ? AND " + (administrador
                             ? "estado = 'CONFIRMADO'"
-                            : "estado IN ('CARRITO', 'PENDIENTE_CONFIRMACION', 'CONFIRMADO')"));
+                            // El cliente no puede cancelar el dia de la entrega ni despues (pedido ya entregado).
+                            : "(estado = 'CARRITO' OR (estado IN ('PENDIENTE_CONFIRMACION', 'CONFIRMADO') AND fechaEntrega > ?))"));
 			stmt.setDate(1, Date.valueOf(java.time.LocalDate.now()));
 			stmt.setInt(2, numero);
+			if (!administrador) {
+				stmt.setDate(3, Date.valueOf(java.time.LocalDate.now()));
+			}
 			int filasAfectadas = stmt.executeUpdate();
 
 			if (filasAfectadas == 0) {
