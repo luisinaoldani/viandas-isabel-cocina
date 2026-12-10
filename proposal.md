@@ -21,7 +21,11 @@ La aplicación web cliente-servidor a desarrollar consiste en un sistema de vent
 
 ## Modelo
 
-[Enlace a Modelo de Dominio](https://drive.google.com/file/d/1iFXt3sFQhubpgW-yk16cap_vWmWM1m17/view?usp=sharing)
+[Enlace a Diagrama de Clases y Modelo de Datos](https://drive.google.com/file/d/1iFXt3sFQhubpgW-yk16cap_vWmWM1m17/view?usp=sharing)
+
+## Video Demo del Sistema
+
+[Enlace al video demo](https://drive.google.com/file/d/103Bv4ciAHpwefYbSbTzSJyAv3qZizkL5/view?usp=sharing)
 
 ## Checklist
 
