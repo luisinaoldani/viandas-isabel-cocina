@@ -19,29 +19,29 @@
 
 <% Vianda vianda = (Vianda) request.getAttribute("vianda"); %>
 
-<h2><%= vianda.getNombre() %></h2>
+<h2><%= util.Html.esc(vianda.getNombre()) %></h2>
 
 <div class="table-scroll">
 <table class="table">
     <tr>
         <th>Id Vianda</th>
-        <td><%= vianda.getIdVianda() %></td>
+        <td><%= util.Html.esc(vianda.getIdVianda()) %></td>
     </tr>
     <tr>
         <th>Descripcion</th>
-        <td><%= vianda.getDescripcion() %></td>
+        <td><%= util.Html.esc(vianda.getDescripcion()) %></td>
     </tr>
     <tr>
         <th>Precio Unitario</th>
-        <td><%= vianda.getPrecioUnitario() %></td>
+        <td><%= util.Html.esc(vianda.getPrecioUnitario()) %></td>
     </tr>
     <tr>
         <th>Tipo</th>
-        <td><%= vianda.getTipo() %></td>
+        <td><%= util.Html.esc(vianda.getTipo()) %></td>
     </tr>
     <tr>
         <th>Activa</th>
-        <td><%= vianda.isActiva() ? "Si" : "No" %></td>
+        <td><%= util.Html.esc(vianda.isActiva() ? "Si" : "No") %></td>
     </tr>
 </table>
 </div>
@@ -63,10 +63,10 @@
         </tr>
         <% for (IngredienteVianda iv : receta) { %>
             <tr>
-                <td><%= iv.getIngrediente().getCodigo() %></td>
-                <td><%= iv.getIngrediente().getNombre() %></td>
-                <td><%= iv.getCantidad() %></td>
-                <td><%= iv.getIngrediente().getUnidadMedida() %></td>
+                <td><%= util.Html.esc(iv.getIngrediente().getCodigo()) %></td>
+                <td><%= util.Html.esc(iv.getIngrediente().getNombre()) %></td>
+                <td><%= util.Html.esc(iv.getCantidad()) %></td>
+                <td><%= util.Html.esc(iv.getIngrediente().getUnidadMedida()) %></td>
             </tr>
         <% } %>
     </table>

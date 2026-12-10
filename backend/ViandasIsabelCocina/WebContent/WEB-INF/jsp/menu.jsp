@@ -16,7 +16,7 @@
  <a href="<%= request.getContextPath() %>/ingredienteVianda">Ingredientes de viandas</a>
 <% } %>
 <form action="<%= request.getContextPath() %>/logout" method="post" style="display:inline">
-<input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+<input type="hidden" name="csrf" value="<%= util.Html.esc(session.getAttribute("csrf")) %>">
 <button class="btn" type="submit">Cerrar sesión</button>
 </form>
 </nav>

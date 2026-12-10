@@ -18,7 +18,7 @@
   <% LinkedList<Ingrediente> lista = (LinkedList<Ingrediente>) request.getAttribute("listaIngredientes"); %>
   <% String error = (String) request.getAttribute("error"); %>
   <% if (error != null) { %>
-    <div class="alert alert-danger" role="alert"><%= error %></div>
+    <div class="alert alert-danger" role="alert"><%= util.Html.esc(error) %></div>
   <% } %>
   <a href="ingrediente?action=new" class="btn btn-primary">Nuevo ingrediente</a>
   <div class="table-scroll">
@@ -33,20 +33,20 @@
   </tr>
   <% for (Ingrediente ing : lista) { %>
   <tr>
-  <td><%= ing.getIdIngrediente() %></td>
-  <td><%= ing.getCodigo() %></td>
-  <td><%= ing.getNombre() %></td>
-  <td><%= ing.getStock() %></td>
-  <td><%= ing.getUnidadMedida() %></td>
+  <td><%= util.Html.esc(ing.getIdIngrediente()) %></td>
+  <td><%= util.Html.esc(ing.getCodigo()) %></td>
+  <td><%= util.Html.esc(ing.getNombre()) %></td>
+  <td><%= util.Html.esc(ing.getStock()) %></td>
+  <td><%= util.Html.esc(ing.getUnidadMedida()) %></td>
   <td>
   
-  <a href ="ingrediente?action=edit&idIngrediente=<%= ing.getIdIngrediente() %>" class ="btn btn-warning btn-sm">Editar</a>
+  <a href ="ingrediente?action=edit&idIngrediente=<%= util.Html.esc(ing.getIdIngrediente()) %>" class ="btn btn-warning btn-sm">Editar</a>
   
   <form action ="IngredienteProcesar" method="post" style="display:inline">
     <input type="hidden" name="accion" value="eliminar">
-    <input type="hidden" name="idIngrediente" value="<%= ing.getIdIngrediente() %>">
+    <input type="hidden" name="idIngrediente" value="<%= util.Html.esc(ing.getIdIngrediente()) %>">
     <button type ="submit" class="btn btn-danger btn-sm">Eliminar</button>
-   <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+   <input type="hidden" name="csrf" value="<%= util.Html.esc(session.getAttribute("csrf")) %>">
 </form>
    
    </td>

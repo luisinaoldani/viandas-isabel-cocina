@@ -158,13 +158,17 @@ public class DataAdministrador {
 		}
 	}
 
-	public void deleteById(Administrador admin) {
+	/** Devuelve false si no se borro (por ejemplo, porque es el ultimo administrador). */
+	public boolean deleteById(Administrador admin) {
 		PreparedStatement stmt = null;
 
 		try {
-			stmt = DbConnector.getInstancia().getConn().prepareStatement("DELETE FROM usuario WHERE idUsuario = ? AND rol = 'Administrador'");
+			// La subconsulta evita borrar al ultimo administrador aunque haya dos pedidos simultaneos.
+			stmt = DbConnector.getInstancia().getConn().prepareStatement(
+					"DELETE FROM usuario WHERE idUsuario = ? AND rol = 'Administrador' "
+					+ "AND (SELECT total FROM (SELECT COUNT(*) AS total FROM usuario WHERE rol = 'Administrador') t) > 1");
 			stmt.setInt(1, admin.getIdUsuario());
-			stmt.executeUpdate();
+			return stmt.executeUpdate() == 1;
 
 		} catch (SQLException e) {
 			throw new RuntimeException("No se pudo eliminar el administrador.", e);

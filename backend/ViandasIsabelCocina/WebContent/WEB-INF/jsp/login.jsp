@@ -9,7 +9,7 @@
 <div class="brand">Viandas Isabel Cocina</div>
 <h1>Iniciar sesión</h1>
 <% if (request.getAttribute("error") != null) { %>
-<p class="alert alert-danger" role="alert"><%= request.getAttribute("error") %></p>
+<p class="alert alert-danger" role="alert"><%= util.Html.esc(request.getAttribute("error")) %></p>
 <% } %>
 <form action="<%= request.getContextPath() %>/login" method="post">
     <label class="form-label" for="email">Email</label>

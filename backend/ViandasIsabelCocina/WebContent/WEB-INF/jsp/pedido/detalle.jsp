@@ -18,25 +18,25 @@
 
 <% Pedido pedido = (Pedido) request.getAttribute("pedido"); %>
 
-<h2><%= "CARRITO".equals(pedido.getEstado()) ? "Carrito" : "Pedido N° " + pedido.getNumero() %></h2>
+<h2><%= util.Html.esc("CARRITO".equals(pedido.getEstado()) ? "Carrito" : "Pedido N° " + pedido.getNumero()) %></h2>
 
 <div class="table-scroll">
 <table class="table">
     <tr>
         <th>Fecha Realizado</th>
-        <td><%= pedido.getFechaRealizado() %></td>
+        <td><%= util.Html.esc(pedido.getFechaRealizado()) %></td>
     </tr>
     <tr>
         <th>Fecha Entrega</th>
-        <td><%= pedido.getFechaEntrega() %></td>
+        <td><%= util.Html.esc(pedido.getFechaEntrega()) %></td>
     </tr>
     <tr>
         <th>Fecha Cancelacion</th>
-        <td><%= pedido.getFechaCancelacion() != null ? pedido.getFechaCancelacion() : "-" %></td>
+        <td><%= util.Html.esc(pedido.getFechaCancelacion() != null ? pedido.getFechaCancelacion() : "-") %></td>
     </tr>
     <tr>
         <th>Estado</th>
-        <td><%= pedido.getEstadoDescripcion() %></td>
+        <td><%= util.Html.esc(pedido.getEstadoDescripcion()) %></td>
     </tr>
 </table>
 </div>
@@ -52,15 +52,15 @@
     </tr>
     <% for (DetallePedido d : pedido.getDetalles()) { %>
         <tr>
-            <td><%= d.getVianda().getNombre() %></td>
-            <td><%= d.getCantidad() %></td>
-            <td><%= d.getSubtotal() %></td>
+            <td><%= util.Html.esc(d.getVianda().getNombre()) %></td>
+            <td><%= util.Html.esc(d.getCantidad()) %></td>
+            <td><%= util.Html.esc(d.getSubtotal()) %></td>
         </tr>
     <% } %>
 </table>
 </div>
 
-<p><strong>Total: <%= pedido.getPrecioTotal() %></strong></p>
+<p><strong>Total: <%= util.Html.esc(pedido.getPrecioTotal()) %></strong></p>
 
 <% if ("CARRITO".equals(pedido.getEstado())) { %>
 <p>Tu carrito está guardado. Revisalo y elegí Enviar pedido para solicitar la confirmación del administrador.</p>

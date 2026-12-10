@@ -26,23 +26,23 @@
     <label class="form-label">Vianda:</label>
     <select class="form-control" name="idVianda">
     <% for (Vianda v : listaViandas) { %>
-        <option value="<%= v.getIdVianda() %>" <%= iv != null && iv.getVianda().getIdVianda() == v.getIdVianda() ? "selected" : "" %>><%= v.getNombre() %></option>
+        <option value="<%= util.Html.esc(v.getIdVianda()) %>" <%= iv != null && iv.getVianda().getIdVianda() == v.getIdVianda() ? "selected" : "" %>><%= util.Html.esc(v.getNombre()) %></option>
     <% } %>
     </select>
 
     <label class="form-label">Ingrediente:</label>
     <select class="form-control" name="idIngrediente">
     <% for (Ingrediente ing : listaIngredientes) { %>
-        <option value="<%= ing.getIdIngrediente() %>" <%= iv != null && iv.getIngrediente().getIdIngrediente() == ing.getIdIngrediente() ? "selected" : "" %>><%= ing.getNombre() %></option>
+        <option value="<%= util.Html.esc(ing.getIdIngrediente()) %>" <%= iv != null && iv.getIngrediente().getIdIngrediente() == ing.getIdIngrediente() ? "selected" : "" %>><%= util.Html.esc(ing.getNombre()) %></option>
     <% } %>
     </select>
 
     <label class="form-label">Cantidad:</label>
-    <input type="text" class="form-control" name="cantidad" value="<%= iv != null ? "" + iv.getCantidad() : "" %>">
+    <input type="text" class="form-control" name="cantidad" value="<%= util.Html.esc(iv != null ? "" + iv.getCantidad() : "") %>">
 
     <button type="submit" class="btn btn-primary">Guardar</button>
     <a href="ingredienteVianda" class="btn btn-secondary">Cancelar</a>
-    <input type="hidden" name="csrf" value="<%= session.getAttribute("csrf") %>">
+    <input type="hidden" name="csrf" value="<%= util.Html.esc(session.getAttribute("csrf")) %>">
 </form>
 </main>
 </body>
