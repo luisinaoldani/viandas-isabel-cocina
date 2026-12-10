@@ -1,7 +1,7 @@
 package servlets;
 
-import data.DataLogin;
 import entities.Usuario;
+import logic.LoginService;
 import java.io.IOException;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -10,6 +10,7 @@ import javax.servlet.http.*;
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
+    private LoginService loginService = new LoginService();
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.getRequestDispatcher("/WEB-INF/jsp/login.jsp").forward(request, response);
@@ -20,13 +21,8 @@ public class LoginServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
         String email = request.getParameter("email");
         String password = request.getParameter("password");
-        if (email == null || email.trim().isEmpty() || password == null || password.isEmpty()) {
-            request.setAttribute("error", "Complete email y contrasena.");
-            doGet(request, response);
-            return;
-        }
         try {
-            Usuario usuario = new DataLogin().autenticar(email.trim(), password);
+            Usuario usuario = loginService.autenticar(email, password);
             if (usuario == null) {
                 request.setAttribute("error", "Email o contrasena incorrectos.");
                 doGet(request, response);
@@ -39,6 +35,9 @@ public class LoginServlet extends HttpServlet {
             session.setAttribute("csrf", java.util.UUID.randomUUID().toString());
             session.setMaxInactiveInterval(30 * 60);
             response.sendRedirect(request.getContextPath() + "/pedido");
+        } catch (IllegalArgumentException e) {
+            request.setAttribute("error", e.getMessage());
+            doGet(request, response);
         } catch (RuntimeException e) {
             log("Error al autenticar", e);
             response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
