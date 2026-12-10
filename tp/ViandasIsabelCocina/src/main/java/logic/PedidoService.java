@@ -108,11 +108,19 @@ public class PedidoService {
 
 	public void cancelarPedido(int numero, Usuario usuario) {
 		Pedido pedido = buscarPorId(numero, usuario);
+        if ("Administrador".equals(usuario.getRol()) && !puedeCancelarAdministrador(pedido)) {
+            throw new IllegalArgumentException("Solo podes cancelar pedidos confirmados hasta el dia de entrega inclusive.");
+        }
 		if (!"Administrador".equals(usuario.getRol()) && !puedeCancelarCliente(pedido)) {
 			throw new IllegalArgumentException("No podes cancelar el pedido el dia de la entrega ni despues de entregado.");
 		}
 		dataPedido.cancelar(numero, "Administrador".equals(usuario.getRol()));
 	}
+
+    public static boolean puedeCancelarAdministrador(Pedido pedido) {
+        return "CONFIRMADO".equals(pedido.getEstado()) && pedido.getFechaEntrega() != null
+                && !pedido.getFechaEntrega().isBefore(LocalDate.now());
+    }
 
 	/**
 	 * Un cliente no puede cancelar un pedido el dia de la entrega ni despues (ya entregado).

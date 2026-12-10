@@ -32,7 +32,7 @@ String estadoAcciones = pedidoAcciones.getEstado();
 <% if ((propietarioAcciones && ("CARRITO".equals(estadoAcciones)
         || (("PENDIENTE_CONFIRMACION".equals(estadoAcciones) || "CONFIRMADO".equals(estadoAcciones))
             && logic.PedidoService.puedeCancelarCliente(pedidoAcciones))))
-        || (adminAcciones && "CONFIRMADO".equals(estadoAcciones))) { %>
+        || (adminAcciones && logic.PedidoService.puedeCancelarAdministrador(pedidoAcciones))) { %>
 <form action="<%= request.getContextPath() %>/PedidoProcesar" method="post"
       onsubmit="return confirm('¿Cancelar este pedido?');">
     <input type="hidden" name="csrf" value="<%= util.Html.esc(session.getAttribute("csrf")) %>">
