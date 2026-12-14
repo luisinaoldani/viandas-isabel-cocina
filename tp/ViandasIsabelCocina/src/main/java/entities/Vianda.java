@@ -9,9 +9,9 @@ public class Vianda {
 	private Double precioUnitario;
 	private String tipo;
 	private boolean activa;
-	
+
 	private LinkedList <IngredienteVianda> receta = new LinkedList<>();
-	
+
 	public int getIdVianda() {
 		return idVianda;
 	}
@@ -48,29 +48,23 @@ public class Vianda {
 	public void setActiva(boolean activa) {
 		this.activa = activa;
 	}
-	
+
 	public LinkedList<IngredienteVianda> getReceta() {
 		return receta;
 	}
 	public void setReceta(LinkedList<IngredienteVianda> receta) {
 		this.receta = receta;
 	}
-	
+
 	public Vianda() {
-		this.receta = new LinkedList<>();
 	}
-	
+
 	public Vianda(String nombre, String descripcion, Double precioUnitario, String tipo, boolean activa) {
         this.nombre = nombre;
         this.descripcion = descripcion;
         this.precioUnitario = precioUnitario;
         this.tipo = tipo;
         this.activa = activa;
-        this.receta = new LinkedList<>();
     }
-	
-	public void agregarIngrediente(Ingrediente ingrediente, Double cantidad) {
-        IngredienteVianda nuevoItem = new IngredienteVianda(this, ingrediente, cantidad);
-        this.receta.add(nuevoItem);
-    }
+
 }

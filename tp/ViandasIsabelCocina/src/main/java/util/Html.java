@@ -1,14 +1,10 @@
 package util;
 
-/**
- * Escapado de texto para imprimir en JSP sin riesgo de XSS.
- */
 public final class Html {
 
 	private Html() {
 	}
 
-	/** Escapa un valor para usarlo como texto HTML o dentro de un atributo entre comillas. */
 	public static String esc(Object valor) {
 		if (valor == null) {
 			return "";
@@ -29,10 +25,6 @@ public final class Html {
 		return sb.toString();
 	}
 
-	/**
-	 * Escapa un valor para ponerlo dentro de un string JavaScript entre comillas
-	 * que a su vez esta en un atributo HTML (por ejemplo onsubmit="confirm('...')").
-	 */
 	public static String escJs(Object valor) {
 		if (valor == null) {
 			return "";

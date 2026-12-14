@@ -10,7 +10,7 @@ import java.util.LinkedList;
 
 
 public class DataDetallePedido {
-	
+
 	public LinkedList<DetallePedido> getByPedido(int numeroPedido) {
 		PreparedStatement stmt = null;
 		ResultSet rs = null;
@@ -18,10 +18,11 @@ public class DataDetallePedido {
 
 		try {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT dp.precioUnitario AS precioVenta, dp.cantidad, v.idVianda, v.nombre, v.descripcion, v.precioUnitario, v.tipo, v.activa "
-					+ "FROM detalle_pedido dp "
-					+ "JOIN vianda v ON v.idVianda = dp.idVianda "
-					+ "WHERE dp.numero = ?");
+			        "SELECT dp.precioUnitario AS precioVenta, dp.cantidad, v.idVianda, v.nombre, v.descripcion, v.precioUnitario, v.tipo, v.activa "
+			        + "FROM detalle_pedido dp "
+			        + "INNER JOIN vianda v ON v.idVianda = dp.idVianda "
+			        + "WHERE dp.numero = ?");
+
 			stmt.setInt(1, numeroPedido);
 			rs = stmt.executeQuery();
 
@@ -61,7 +62,7 @@ public class DataDetallePedido {
 
 	public void setDetallePedido(Connection conn, int numeroPedido, DetallePedido d) throws SQLException {
 		PreparedStatement stmt = null;
-		
+
 		try {
 			stmt = conn.prepareStatement(
 					"INSERT INTO detalle_pedido (numero, idVianda, cantidad, precioUnitario) VALUES (?, ?, ?, ?)");
@@ -81,7 +82,7 @@ public class DataDetallePedido {
 
 	public void deleteByPedido(Connection conn, int numeroPedido) throws SQLException {
 		PreparedStatement stmt = null;
-		
+
 		try {
 			stmt = conn.prepareStatement("DELETE FROM detalle_pedido WHERE numero = ?");
 			stmt.setInt(1, numeroPedido);
@@ -93,7 +94,7 @@ public class DataDetallePedido {
 			}
 		}
 	}
-	
+
 
 	public boolean existeViandaEnPedidos(int idVianda) {
 		PreparedStatement stmt = null;

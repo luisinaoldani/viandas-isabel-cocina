@@ -93,7 +93,6 @@ public class PedidoProcesar extends HttpServlet {
 					Map<Integer, Integer> cantidades = leerCantidades(request);
 
 					Pedido pedido = service.crearPedido(fechaEntrega, cantidades, usuario);
-					// Redirect (patron Post-Redirect-Get): si el usuario refresca la pagina no se duplica el pedido
 					response.sendRedirect("pedido?action=detalle&numero=" + pedido.getNumero());
 
 				} catch (SecurityException e) {

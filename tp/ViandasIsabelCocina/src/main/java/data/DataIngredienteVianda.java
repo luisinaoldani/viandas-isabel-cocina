@@ -19,12 +19,13 @@ public class DataIngredienteVianda {
 
 		try {
 			stmt = DbConnector.getInstancia().getConn().createStatement();
-			rs = stmt.executeQuery("SELECT iv.idIngrediente, iv.idVianda, iv.cantidad, "
-					+ "i.codigo AS codigoIngrediente, i.nombre AS nombreIngrediente, i.stock, i.unidadMedida, "
-					+ "v.nombre AS nombreVianda, v.descripcion, v.precioUnitario, v.tipo, v.activa "
-					+ "FROM ingrediente_vianda iv, ingrediente i, vianda v "
-					+ "WHERE iv.idIngrediente = i.idIngrediente "
-					+ "AND iv.idVianda = v.idVianda ");
+			rs = stmt.executeQuery(
+			        "SELECT iv.idIngrediente, iv.idVianda, iv.cantidad, "
+			                + "i.codigo AS codigoIngrediente, i.nombre AS nombreIngrediente, i.stock, i.unidadMedida, "
+			                + "v.nombre AS nombreVianda, v.descripcion, v.precioUnitario, v.tipo, v.activa "
+			                + "FROM ingrediente_vianda iv "
+			                + "INNER JOIN ingrediente i ON iv.idIngrediente = i.idIngrediente "
+			                + "INNER JOIN vianda v ON iv.idVianda = v.idVianda ");
 
 			if (rs != null) {
 				while (rs.next()) {
@@ -75,12 +76,15 @@ public class DataIngredienteVianda {
 
 		try {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT iv.idIngrediente, iv.idVianda, iv.cantidad, "
-					+ "i.codigo AS codigoIngrediente, i.nombre AS nombreIngrediente, i.stock, i.unidadMedida, "
-					+ "v.nombre AS nombreVianda, v.descripcion, v.precioUnitario, "
-					+ "v.tipo, v.activa FROM ingrediente_vianda iv, ingrediente i, vianda v "
-					+ "WHERE iv.idIngrediente = i.idIngrediente AND iv.idVianda = v.idVianda "
-					+ "AND iv.idIngrediente = ? AND iv.idVianda = ? ");
+			        "SELECT iv.idIngrediente, iv.idVianda, iv.cantidad, "
+			        + "i.codigo AS codigoIngrediente, i.nombre AS nombreIngrediente, i.stock, i.unidadMedida, "
+			        + "v.nombre AS nombreVianda, v.descripcion, v.precioUnitario, "
+			        + "v.tipo, v.activa "
+			        + "FROM ingrediente_vianda iv "
+			        + "INNER JOIN ingrediente i ON iv.idIngrediente = i.idIngrediente "
+			        + "INNER JOIN vianda v ON iv.idVianda = v.idVianda "
+			        + "WHERE iv.idIngrediente = ? AND iv.idVianda = ? ");
+
 			stmt.setInt(1, idIngrediente);
 			stmt.setInt(2, idVianda);
 			rs = stmt.executeQuery();
@@ -197,7 +201,7 @@ public class DataIngredienteVianda {
 			}
 		}
 	}
-	
+
 	public LinkedList<IngredienteVianda> getByVianda(int idVianda) {
 		PreparedStatement stmt = null;
 		ResultSet rs = null;
@@ -205,11 +209,12 @@ public class DataIngredienteVianda {
 
 		try {
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
-					"SELECT iv.idIngrediente, iv.cantidad, "
-					+ "i.codigo AS codigoIngrediente, i.nombre AS nombreIngrediente, i.stock, i.unidadMedida "
-					+ "FROM ingrediente_vianda iv, ingrediente i "
-					+ "WHERE iv.idIngrediente = i.idIngrediente "
-					+ "AND iv.idVianda = ? ");
+			        "SELECT iv.idIngrediente, iv.cantidad, "
+			        + "i.codigo AS codigoIngrediente, i.nombre AS nombreIngrediente, i.stock, i.unidadMedida "
+			        + "FROM ingrediente_vianda iv "
+			        + "INNER JOIN ingrediente i ON iv.idIngrediente = i.idIngrediente "
+			        + "WHERE iv.idVianda = ? ");
+
 			stmt.setInt(1, idVianda);
 			rs = stmt.executeQuery();
 

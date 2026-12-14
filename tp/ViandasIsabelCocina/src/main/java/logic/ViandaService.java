@@ -9,7 +9,6 @@ import java.util.LinkedList;
 
 public class ViandaService {
 
-    /** Unicos tipos de vianda permitidos. */
     public static final String[] TIPOS = {"Vegetariana", "Vegano", "Carne"};
 
     private DataVianda dataVianda = new DataVianda();

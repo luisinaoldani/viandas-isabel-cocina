@@ -33,7 +33,6 @@ public class PedidoService {
         for (DetallePedido detalle : pedido.getDetalles()) {
             Vianda vianda = detalle.getVianda();
             viandas.removeIf(actual -> actual.getIdVianda() == vianda.getIdVianda());
-            // Mostrar el precio pactado tambien en el formulario de edicion.
             vianda.setPrecioUnitario(detalle.getPrecioUnitario());
             viandas.add(vianda);
         }
@@ -122,10 +121,6 @@ public class PedidoService {
                 && !pedido.getFechaEntrega().isBefore(LocalDate.now());
     }
 
-	/**
-	 * Un cliente no puede cancelar un pedido el dia de la entrega ni despues (ya entregado).
-	 * El carrito se puede descartar siempre.
-	 */
 	public static boolean puedeCancelarCliente(Pedido pedido) {
 		if ("CARRITO".equals(pedido.getEstado())) {
 			return true;
@@ -174,7 +169,7 @@ public class PedidoService {
 		if (fechaEntrega == null) {
 			throw new IllegalArgumentException("La fecha de entrega es obligatoria.");
 		}
-		
+
 		if (fechaEntrega.isBefore(LocalDate.now().plusDays(1))) {
 			throw new IllegalArgumentException("La fecha de entrega debe ser a partir de mañana.");
 		}
@@ -191,7 +186,6 @@ public class PedidoService {
             anteriores.put(detalle.getVianda().getIdVianda(), detalle);
         }
         Map<Integer, Integer> cantidades = new HashMap<>(cantidadesPorVianda);
-        // Un formulario viejo puede omitir una vianda que acaba de desactivarse.
         for (DetallePedido anterior : anteriores.values()) {
             if (!anterior.getVianda().isActiva()) {
                 cantidades.putIfAbsent(anterior.getVianda().getIdVianda(), anterior.getCantidad());
@@ -227,7 +221,7 @@ public class PedidoService {
             if (anterior != null) {
                 detalle.setPrecioUnitario(anterior.getPrecioUnitario());
             }
-            pedido.getDetalles().add(detalle);
+            pedido.agregarDetalle(detalle);
 		}
 
 		if (pedido.getDetalles().isEmpty()) {

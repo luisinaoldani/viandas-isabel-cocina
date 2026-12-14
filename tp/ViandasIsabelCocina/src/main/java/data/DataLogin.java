@@ -24,7 +24,6 @@ public class DataLogin {
                 usuario.setApellido(rs.getString("apellido"));
                 usuario.setEmail(rs.getString("email"));
                 usuario.setRol(rs.getString("rol"));
-                // Un email duplicado no identifica una cuenta de forma univoca.
                 return rs.next() ? null : usuario;
             }
         } catch (SQLException e) {
@@ -34,7 +33,6 @@ public class DataLogin {
         }
     }
 
-    // Indica si ya hay otro usuario (de cualquier rol) con ese email. idExcluido = 0 si el usuario es nuevo.
     public boolean existeEmail(String email, int idExcluido) {
         DbConnector db = DbConnector.getInstancia();
         Connection conn = db.getConn();

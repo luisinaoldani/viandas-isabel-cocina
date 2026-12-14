@@ -1,5 +1,3 @@
--- Ejecutar con la aplicacion detenida. No elimina tablas ni pedidos.
--- Para detalles antiguos se toma el precio actual: no hay historial recuperable.
 USE viandas;
 SET @safe_anterior = @@SESSION.SQL_SAFE_UPDATES;
 SET SQL_SAFE_UPDATES = 0;

@@ -105,7 +105,7 @@ public class DataAdministrador {
 			stmt.setString(3, admin.getEmail());
 			stmt.setString(4, admin.getPassword());
 			stmt.setString(5, admin.getRol());
-			
+
 			stmt.executeUpdate();
 
 			rs = stmt.getGeneratedKeys();
@@ -158,12 +158,12 @@ public class DataAdministrador {
 		}
 	}
 
-	/** Devuelve false si no se borro (por ejemplo, porque es el ultimo administrador). */
+
 	public boolean deleteById(Administrador admin) {
 		PreparedStatement stmt = null;
 
 		try {
-			// La subconsulta evita borrar al ultimo administrador aunque haya dos pedidos simultaneos.
+
 			stmt = DbConnector.getInstancia().getConn().prepareStatement(
 					"DELETE FROM usuario WHERE idUsuario = ? AND rol = 'Administrador' "
 					+ "AND (SELECT total FROM (SELECT COUNT(*) AS total FROM usuario WHERE rol = 'Administrador') t) > 1");

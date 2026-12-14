@@ -23,16 +23,14 @@ public class DetallePedido {
 	public void setVianda(Vianda vianda) {
 		this.vianda = vianda;
 	}
-	
+
 	public Double getSubtotal() {
-		Double subtotal = 0.0;
-		subtotal += this.getCantidad() * this.getPrecioUnitario();
-		return subtotal;
+		return cantidad * precioUnitario;
 	}
-	
+
 	public DetallePedido() {
 	}
-	
+
 	public DetallePedido(Vianda vianda, int cantidad) {
 		this.vianda = vianda;
 		this.cantidad = cantidad;

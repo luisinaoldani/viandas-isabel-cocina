@@ -21,7 +21,6 @@ public class DataPedido {
 
 		try {
 			conn.setAutoCommit(false);
-            // Serializar la creacion por cliente, incluso con dos pestanas abiertas.
             try (PreparedStatement lock = conn.prepareStatement("SELECT idUsuario FROM usuario WHERE idUsuario = ? FOR UPDATE")) {
                 lock.setInt(1, pedido.getIdCliente());
                 try (ResultSet usuario = lock.executeQuery()) {
@@ -63,10 +62,10 @@ public class DataPedido {
 		} catch (SQLException | RuntimeException e) {
 			try {
 				conn.rollback();
-				
+
 			} catch (SQLException ex) {
 				ex.printStackTrace();
-				
+
 			}
 			if (e instanceof IllegalArgumentException) throw (IllegalArgumentException) e;
 			throw new RuntimeException("No se pudo registrar el pedido.", e);
@@ -84,14 +83,6 @@ public class DataPedido {
 		}
 
 		return pedido;
-	}
-
-	public LinkedList<Pedido> getAll() {
-		return getAll(null);
-	}
-
-	public LinkedList<Pedido> getAll(String estadoFiltro) {
-		return getAll(estadoFiltro, null);
 	}
 
 	public LinkedList<Pedido> getAll(String estadoFiltro, Integer idCliente) {
@@ -217,10 +208,10 @@ public class DataPedido {
 		} catch (SQLException | RuntimeException e) {
 			try {
 				conn.rollback();
-				
+
 			} catch (SQLException ex) {
 				ex.printStackTrace();
-				
+
 			}
 			if (e instanceof IllegalArgumentException) { throw (IllegalArgumentException) e; }
 			throw new RuntimeException("No se pudo actualizar el pedido.", e);
@@ -236,7 +227,7 @@ public class DataPedido {
 			}
 		}
 	}
-	
+
 
 	public void cancelar(int numero, boolean administrador) {
 		PreparedStatement stmt = null;
@@ -246,7 +237,6 @@ public class DataPedido {
 					"UPDATE pedido SET estado = 'CANCELADO', fechaCancelacion = ? "
 					+ "WHERE numero = ? AND " + (administrador
                             ? "(estado = 'CONFIRMADO' AND fechaEntrega >= ?)"
-                            // El cliente no puede cancelar el dia de la entrega ni despues (pedido ya entregado).
                             : "(estado = 'CARRITO' OR (estado IN ('PENDIENTE_CONFIRMACION', 'CONFIRMADO') AND fechaEntrega > ?))"));
 			stmt.setDate(1, Date.valueOf(java.time.LocalDate.now()));
 			stmt.setInt(2, numero);

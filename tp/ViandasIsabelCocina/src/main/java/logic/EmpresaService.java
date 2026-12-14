@@ -101,7 +101,6 @@ public class EmpresaService {
 		if (esNuevo && (password == null || password.trim().isEmpty())) {
 			throw new IllegalArgumentException("La contrasena es obligatoria.");
 		}
-		// La contrasena no se recorta: el login la compara tal cual fue escrita
 		if (password != null && password.length() > 64) {
 			throw new IllegalArgumentException("La contrasena no puede superar los 64 caracteres.");
 		}

@@ -1,10 +1,5 @@
 CREATE DATABASE  IF NOT EXISTS `viandas` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
 USE `viandas`;
--- MySQL dump 10.13  Distrib 8.0.45, for Win64 (x86_64)
---
--- Host: localhost    Database: viandas
--- ------------------------------------------------------
--- Server version	8.0.45
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
@@ -17,9 +12,6 @@ USE `viandas`;
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
---
--- Table structure for table `detalle_pedido`
---
 
 DROP TABLE IF EXISTS `detalle_pedido`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -37,9 +29,6 @@ CREATE TABLE `detalle_pedido` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `detalle_pedido`
---
 
 LOCK TABLES `detalle_pedido` WRITE;
 /*!40000 ALTER TABLE `detalle_pedido` DISABLE KEYS */;
@@ -47,9 +36,6 @@ INSERT INTO `detalle_pedido` VALUES (7,5,3,18000),(7,6,2,19000),(8,4,2,4500),(8,
 /*!40000 ALTER TABLE `detalle_pedido` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `ingrediente`
---
 
 DROP TABLE IF EXISTS `ingrediente`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -64,9 +50,6 @@ CREATE TABLE `ingrediente` (
 ) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `ingrediente`
---
 
 LOCK TABLES `ingrediente` WRITE;
 /*!40000 ALTER TABLE `ingrediente` DISABLE KEYS */;
@@ -74,9 +57,6 @@ INSERT INTO `ingrediente` VALUES (1,'fidsec','Fideos secos',1000,'gramo'),(2,'pa
 /*!40000 ALTER TABLE `ingrediente` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `ingrediente_vianda`
---
 
 DROP TABLE IF EXISTS `ingrediente_vianda`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -92,18 +72,12 @@ CREATE TABLE `ingrediente_vianda` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `ingrediente_vianda`
---
 
 LOCK TABLES `ingrediente_vianda` WRITE;
 /*!40000 ALTER TABLE `ingrediente_vianda` DISABLE KEYS */;
 /*!40000 ALTER TABLE `ingrediente_vianda` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `pedido`
---
 
 DROP TABLE IF EXISTS `pedido`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -121,9 +95,6 @@ CREATE TABLE `pedido` (
 ) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `pedido`
---
 
 LOCK TABLES `pedido` WRITE;
 /*!40000 ALTER TABLE `pedido` DISABLE KEYS */;
@@ -131,9 +102,6 @@ INSERT INTO `pedido` VALUES (7,'2026-09-16 00:00:00','2026-09-22 00:00:00',NULL,
 /*!40000 ALTER TABLE `pedido` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `usuario`
---
 
 DROP TABLE IF EXISTS `usuario`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -155,9 +123,6 @@ CREATE TABLE `usuario` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `usuario`
---
 
 LOCK TABLES `usuario` WRITE;
 /*!40000 ALTER TABLE `usuario` DISABLE KEYS */;
@@ -165,9 +130,6 @@ INSERT INTO `usuario` VALUES (1,'Mariano','Pater','mp2000@gmail.com','1111111','
 /*!40000 ALTER TABLE `usuario` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `vianda`
---
 
 DROP TABLE IF EXISTS `vianda`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -183,9 +145,6 @@ CREATE TABLE `vianda` (
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
---
--- Dumping data for table `vianda`
---
 
 LOCK TABLES `vianda` WRITE;
 /*!40000 ALTER TABLE `vianda` DISABLE KEYS */;
@@ -201,5 +160,3 @@ UNLOCK TABLES;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
-
--- Dump completed on 2026-12-07 13:25:29

@@ -43,23 +43,10 @@ public class PedidoServlet extends HttpServlet {
 				}
 				request.getRequestDispatcher("/WEB-INF/jsp/pedido/listar.jsp").forward(request, response);
 
-			} else if (action.equals("new")) {
-				service.validarCliente(usuario);
-
-				LinkedList<Vianda> listaViandas = service.listarViandasActivas();
-				request.setAttribute("listaViandas", listaViandas);
-				if (error != null) {
-					request.setAttribute("error", error);
-				}
-				request.getRequestDispatcher("/WEB-INF/jsp/pedido/formulario.jsp").forward(request, response);
-
 			} else if (action.equals("edit")) {
 
 				int numero = Integer.parseInt(request.getParameter("numero"));
 				Pedido pedido = service.buscarPorId(numero, usuario);
-				if (pedido == null) {
-					throw new IllegalArgumentException("El pedido solicitado no existe.");
-				}
 				service.validarEdicionCarrito(pedido, usuario);
 				LinkedList<Vianda> listaViandas = service.listarViandasParaEditar(pedido);
 				request.setAttribute("pedido", pedido);
@@ -69,23 +56,10 @@ public class PedidoServlet extends HttpServlet {
 				}
 				request.getRequestDispatcher("/WEB-INF/jsp/pedido/formulario.jsp").forward(request, response);
 
-			} else if (action.equals("confirmacion")) {
+			} else if ("confirmacion".equals(action) || "detalle".equals(action)) {
 
 				int numero = Integer.parseInt(request.getParameter("numero"));
 				Pedido pedido = service.buscarPorId(numero, usuario);
-				if (pedido == null) {
-					throw new IllegalArgumentException("El pedido solicitado no existe.");
-				}
-				request.setAttribute("pedido", pedido);
-				request.getRequestDispatcher("/WEB-INF/jsp/pedido/detalle.jsp").forward(request, response);
-
-			} else if (action.equals("detalle")) {
-
-				int numero = Integer.parseInt(request.getParameter("numero"));
-				Pedido pedido = service.buscarPorId(numero, usuario);
-				if (pedido == null) {
-					throw new IllegalArgumentException("El pedido solicitado no existe.");
-				}
 				request.setAttribute("pedido", pedido);
 				request.getRequestDispatcher("/WEB-INF/jsp/pedido/detalle.jsp").forward(request, response);
 
