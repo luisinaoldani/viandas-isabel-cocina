@@ -230,63 +230,124 @@ public class DataPedido {
 
 
 	public void cancelar(int numero, boolean administrador) {
-		PreparedStatement stmt = null;
+		Connection conn = DbConnector.getInstancia().getConn();
 
 		try {
-			stmt = DbConnector.getInstancia().getConn().prepareStatement(
-					"UPDATE pedido SET estado = 'CANCELADO', fechaCancelacion = ? "
-					+ "WHERE numero = ? AND " + (administrador
-                            ? "(estado = 'CONFIRMADO' AND fechaEntrega >= ?)"
-                            : "(estado = 'CARRITO' OR (estado IN ('PENDIENTE_CONFIRMACION', 'CONFIRMADO') AND fechaEntrega > ?))"));
-			stmt.setDate(1, Date.valueOf(java.time.LocalDate.now()));
-			stmt.setInt(2, numero);
-			stmt.setDate(3, Date.valueOf(java.time.LocalDate.now()));
-			int filasAfectadas = stmt.executeUpdate();
+			conn.setAutoCommit(false);
 
-			if (filasAfectadas == 0) {
-				throw new RuntimeException("No se pudo cancelar el pedido: no existe o no esta en un estado que permita cancelarlo.");
+			String estadoAnterior;
+			try (PreparedStatement bloqueo = conn.prepareStatement(
+					"SELECT estado FROM pedido WHERE numero = ? FOR UPDATE")) {
+				bloqueo.setInt(1, numero);
+				try (ResultSet rs = bloqueo.executeQuery()) {
+					if (!rs.next()) {
+						throw new RuntimeException("No se pudo cancelar el pedido: no existe o no esta en un estado que permita cancelarlo.");
+					}
+					estadoAnterior = rs.getString("estado");
+				}
 			}
 
-		} catch (SQLException e) {
+			try (PreparedStatement stmt = conn.prepareStatement(
+					"UPDATE pedido SET estado = 'CANCELADO', fechaCancelacion = ? "
+					+ "WHERE numero = ? AND " + (administrador
+							? "(estado = 'CONFIRMADO' AND fechaEntrega >= ?)"
+							: "(estado = 'CARRITO' OR (estado IN ('PENDIENTE_CONFIRMACION', 'CONFIRMADO') AND fechaEntrega > ?))"))) {
+				stmt.setDate(1, Date.valueOf(java.time.LocalDate.now()));
+				stmt.setInt(2, numero);
+				stmt.setDate(3, Date.valueOf(java.time.LocalDate.now()));
+				if (stmt.executeUpdate() == 0) {
+					throw new RuntimeException("No se pudo cancelar el pedido: no existe o no esta en un estado que permita cancelarlo.");
+				}
+			}
+
+			if ("CONFIRMADO".equals(estadoAnterior)) {
+				try (PreparedStatement stmt = conn.prepareStatement(
+						"UPDATE ingrediente i JOIN (SELECT iv.idIngrediente, SUM(iv.cantidad * dp.cantidad) AS total "
+						+ "FROM detalle_pedido dp JOIN ingrediente_vianda iv ON iv.idVianda = dp.idVianda "
+						+ "WHERE dp.numero = ? GROUP BY iv.idIngrediente) n ON n.idIngrediente = i.idIngrediente "
+						+ "SET i.stock = i.stock + n.total")) {
+					stmt.setInt(1, numero);
+					stmt.executeUpdate();
+				}
+			}
+
+			conn.commit();
+
+		} catch (SQLException | RuntimeException e) {
+			try {
+				conn.rollback();
+			} catch (SQLException ex) {
+				ex.printStackTrace();
+			}
+			if (e instanceof RuntimeException) throw (RuntimeException) e;
 			throw new RuntimeException("No se pudo cancelar el pedido.", e);
 
 		} finally {
 			try {
-				if (stmt != null) { stmt.close(); }
-				DbConnector.getInstancia().releaseConn();
-
+				conn.setAutoCommit(true);
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
+			DbConnector.getInstancia().releaseConn();
 		}
 	}
 
-	public void confirmar(int numero) {
-		PreparedStatement stmt = null;
+public void confirmar(int numero) {
+		Connection conn = DbConnector.getInstancia().getConn();
 
 		try {
-			stmt = DbConnector.getInstancia().getConn().prepareStatement(
-					"UPDATE pedido SET estado = 'CONFIRMADO' "
-					+ "WHERE numero = ? AND estado = 'PENDIENTE_CONFIRMACION' AND fechaEntrega >= ?");
-			stmt.setInt(1, numero);
-			stmt.setDate(2, Date.valueOf(java.time.LocalDate.now().plusDays(1)));
-			int filasAfectadas = stmt.executeUpdate();
+			conn.setAutoCommit(false);
 
-			if (filasAfectadas == 0) {
-				throw new RuntimeException("No se pudo confirmar el pedido: no existe, no esta pendiente o la fecha de entrega debe ser a partir de mañana.");
+			try (PreparedStatement stmt = conn.prepareStatement(
+					"UPDATE pedido SET estado = 'CONFIRMADO' "
+					+ "WHERE numero = ? AND estado = 'PENDIENTE_CONFIRMACION' AND fechaEntrega >= ?")) {
+				stmt.setInt(1, numero);
+				stmt.setDate(2, Date.valueOf(java.time.LocalDate.now().plusDays(1)));
+				if (stmt.executeUpdate() == 0) {
+					throw new RuntimeException("No se pudo confirmar el pedido: no existe, no esta pendiente o la fecha de entrega debe ser a partir de mañana.");
+				}
 			}
 
-		} catch (SQLException e) {
+			String necesarios = "SELECT iv.idIngrediente, SUM(iv.cantidad * dp.cantidad) AS total "
+					+ "FROM detalle_pedido dp JOIN ingrediente_vianda iv ON iv.idVianda = dp.idVianda "
+					+ "WHERE dp.numero = ? GROUP BY iv.idIngrediente";
+
+			try (PreparedStatement stmt = conn.prepareStatement(
+					"SELECT i.nombre FROM ingrediente i JOIN (" + necesarios + ") n ON n.idIngrediente = i.idIngrediente "
+					+ "WHERE i.stock < n.total FOR UPDATE")) {
+				stmt.setInt(1, numero);
+				try (ResultSet rs = stmt.executeQuery()) {
+					if (rs.next()) {
+						throw new RuntimeException("No hay stock suficiente de " + rs.getString("nombre") + " para confirmar el pedido.");
+					}
+				}
+			}
+
+			try (PreparedStatement stmt = conn.prepareStatement(
+					"UPDATE ingrediente i JOIN (" + necesarios + ") n ON n.idIngrediente = i.idIngrediente "
+					+ "SET i.stock = i.stock - n.total")) {
+				stmt.setInt(1, numero);
+				stmt.executeUpdate();
+			}
+
+			conn.commit();
+
+		} catch (SQLException | RuntimeException e) {
+			try {
+				conn.rollback();
+			} catch (SQLException ex) {
+				ex.printStackTrace();
+			}
+			if (e instanceof RuntimeException) throw (RuntimeException) e;
 			throw new RuntimeException("No se pudo confirmar el pedido.", e);
 
 		} finally {
 			try {
-				if (stmt != null) { stmt.close(); }
-				DbConnector.getInstancia().releaseConn();
-
+				conn.setAutoCommit(true);
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
+			DbConnector.getInstancia().releaseConn();
 		}
 	}
 
